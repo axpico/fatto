@@ -140,7 +140,7 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
 
   return (
     <section className="hour-block overflow-hidden" aria-labelledby="stasera-title">
-      <div className={current.photoUrl ? "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,36%)]" : ""}>
+      <div className={current.photoUrl ? "flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,36%)]" : ""}>
         <div className="px-4 py-8 sm:px-6 sm:py-10 md:py-14 md:pl-[max(1.5rem,calc((100vw-48rem)/2))]">
           <Icon icon={Tapparella} size="lg" className="mb-2 text-hour-ink" />
           {/* sized to the column, not the viewport: 7 condensed caps must fit beside the photo */}
@@ -208,8 +208,9 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
         </div>
 
         {current.photoUrl && (
-          // flush to the viewport's right edge, cut off by it: no page padding on this side
-          <div className={`relative ml-12 h-56 md:ml-0 md:h-auto ${slat}`} onAnimationEnd={phase === "out" ? finishSwap : undefined}>
+          // flush to the viewport's right edge, cut off by it: no page padding on this side.
+          // On mobile it goes first: below the actions it fell under the fold and the bottom nav
+          <div className={`relative order-first h-48 sm:h-64 md:order-none md:h-auto ${slat}`} onAnimationEnd={phase === "out" ? finishSwap : undefined}>
             <UploadedImage
               key={current.id}
               filename={current.photoUrl}
