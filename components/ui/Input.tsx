@@ -5,7 +5,7 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
 // classi di larghezza finirebbero entrambe sull'elemento e vincerebbe quella che capita per ultima
 // nel CSS compilato, non quella scritta per ultima nel markup (bug reale, risolto qui alla radice)
 export const inputClasses =
-  "min-h-10 rounded-md border border-border bg-surface px-3 py-2 text-base text-foreground shadow-sm transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:opacity-70";
+  "min-h-10 rounded-md border border-border bg-surface px-3 py-2 text-base text-foreground transition-[border-color] duration-200 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark/40 disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:opacity-70";
 
 type Props = InputHTMLAttributes<HTMLInputElement> & { label?: ReactNode };
 

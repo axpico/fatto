@@ -4,8 +4,8 @@
   "description": "Le nostre ricette, sempre a portata di mano",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#c2410c",
+  "background_color": "#eceeee",
+  "theme_color": "#111315",
   "orientation": "portrait-primary",
   "icons": [
     {

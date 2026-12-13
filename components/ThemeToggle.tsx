@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 import { useLocalStorageSync } from "@/lib/useLocalStorageSync";
@@ -34,7 +35,7 @@ export function ThemeToggle() {
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="absolute inset-0 flex items-center justify-center"
           >
-            {theme === "dark" ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            {theme === "dark" ? <Icon icon={Sun} size="sm" /> : <Icon icon={Moon} size="sm" />}
           </motion.span>
         </AnimatePresence>
       </span>

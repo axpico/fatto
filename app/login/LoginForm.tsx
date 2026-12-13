@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { TriangleAlert } from "lucide-react";
+import { Tapparella } from "@/components/icons";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { NETWORK_ERROR, reportIfFailed } from "@/lib/clientFetch";
 
@@ -43,15 +45,23 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
-      <Card className="w-full max-w-sm p-6 shadow-md sm:p-8">
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-foreground">Fatto</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">Accedi al tuo ricettario.</p>
-          </div>
+    <div className="flex min-h-screen flex-col lg:flex-row">
+      <div className="hour-block flex flex-1 items-end px-6 py-10 sm:px-10 lg:items-center">
+        <h1 className="text-hero !text-hour-ink">Fatto</h1>
+      </div>
+      <div className="flex flex-1 items-center justify-center bg-background px-6 py-10">
+        <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-5">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Icon icon={Tapparella} size="md" className="text-hour-mark" /> Accedi al tuo ricettario.
+          </p>
 
-          {error && <ErrorBanner>{error}</ErrorBanner>}
+          {error && (
+            <ErrorBanner>
+              <span className="flex items-start gap-2">
+                <Icon icon={TriangleAlert} size="sm" className="mt-0.5" /> <span>{error}</span>
+              </span>
+            </ErrorBanner>
+          )}
 
           <Input
             id="email"
@@ -78,7 +88,7 @@ export function LoginForm({ next }: { next: string }) {
             {loading ? "Accesso in corso..." : "Accedi"}
           </Button>
         </form>
-      </Card>
+      </div>
     </div>
   );
 }

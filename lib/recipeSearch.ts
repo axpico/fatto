@@ -1,3 +1,5 @@
+// re-exported for the server; client code imports it from "@/lib/timeOptions" (this file pulls in prisma)
+export { TIME_OPTIONS } from "@/lib/timeOptions";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { findIngredientMatches } from "@/lib/ingredientSearch";

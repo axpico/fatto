@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireApiUser } from "@/lib/auth";
+import { parseImportRequest } from "@/lib/importRoute";
 import { htmlToText } from "@/lib/ai/htmlToText";
 import { extractRecipe } from "@/lib/ai/extractRecipe";
 import { AiTaskError } from "@/lib/ai/runAiTask";
@@ -9,7 +9,6 @@ import { fetchImageBuffer, saveUploadFromBuffer } from "@/lib/uploads";
 import { MAX_VISION_IMAGES, type VisionImage } from "@/lib/ai/visionImage";
 import { streamNdjson, writeExtractionError } from "@/lib/ndjson";
 import { fetchPublic } from "@/lib/urlSafety";
-import { checkImportRateLimit } from "@/lib/rateLimit";
 
 const bodySchema = z.object({ url: z.string().url().max(2000) });
 
@@ -23,15 +22,9 @@ const VISION_MIME_TYPES = new Set<VisionImage["mediaType"]>([
 // Risposta NDJSON in streaming, stesso pattern di app/api/import/video/route.ts: una riga
 // { stage } per avanzamento, poi una riga finale { done: true, ...ricetta } o { done: true, error }.
 export async function POST(request: Request) {
-  const { user, unauthorized } = await requireApiUser();
-  if (unauthorized) return unauthorized;
-
-  const rateLimited = checkImportRateLimit(user.id);
-  if (rateLimited) return rateLimited;
-
-  const body = await request.json().catch(() => null);
-  const parsed = bodySchema.safeParse(body);
-  if (!parsed.success || !/^https?:\/\//i.test(parsed.data.url)) {
+  const { data, error } = await parseImportRequest(request, bodySchema, "Link non valido");
+  if (error) return error;
+  if (!/^https?:\/\//i.test(data.url)) {
     return Response.json({ error: "Link non valido" }, { status: 400 });
   }
 
@@ -40,16 +33,16 @@ export async function POST(request: Request) {
       write({ stage: "Scaricando pagina..." });
       let html: string;
       try {
-        const res = await fetchPublic(parsed.data.url, { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) });
+        const res = await fetchPublic(data.url, { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         html = await res.text();
       } catch (err) {
-        console.error("import/link: fetch pagina fallito", parsed.data.url, err);
+        console.error("import/link: fetch pagina fallito", data.url, err);
         write({ done: true, error: "Impossibile scaricare la pagina. Controlla il link e riprova." });
         return;
       }
 
-      const jsonLd = extractJsonLdRecipe(html, parsed.data.url);
+      const jsonLd = extractJsonLdRecipe(html, data.url);
 
       const coverFetched = jsonLd?.imageUrl ? await fetchImageBuffer(jsonLd.imageUrl) : null;
       const stepFetched = jsonLd?.stepImageUrls

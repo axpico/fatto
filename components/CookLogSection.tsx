@@ -3,6 +3,10 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Camera, Star, X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { Timbro } from "@/components/icons";
+import { FattoStamp } from "@/components/motion/FattoStamp";
+import { mealOfDay } from "@/lib/mealOfDay";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmDialog, type ConfirmDialogHandle } from "@/components/ui/ConfirmDialog";
@@ -36,6 +40,7 @@ export function CookLogSection({
 }) {
   const [logs, setLogs] = useState(initialLogs);
   const [marking, setMarking] = useState(false);
+  const [stamping, setStamping] = useState(false);
   const dialogRef = useRef<ConfirmDialogHandle>(null);
   const cookLog = useCookLog(recipeId);
   const reduceMotion = useReducedMotion();
@@ -44,7 +49,10 @@ export function CookLogSection({
     setMarking(true);
     const log = await cookLog.markCooked<CookLog>();
     setMarking(false);
-    if (log) setLogs((prev) => [log, ...prev]);
+    if (log) {
+      setLogs((prev) => [log, ...prev]);
+      setStamping(true);
+    }
   }
 
   function applyPatch(id: string, patch: CookLogPatch) {
@@ -86,10 +94,11 @@ export function CookLogSection({
       };
 
   return (
-    <section className="mt-10 border-t border-border pt-8">
+    <section className="relative mt-10 border-t border-border pt-8">
+      {stamping && <FattoStamp onDone={() => setStamping(false)} />}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="section-title">
-          Storico{" "}
+        <h2 className="section-title flex items-center gap-2">
+          <Icon icon={Timbro} size="sm" /> <span>Storico</span>{" "}
           {logs.length > 0 && (
             <span key={logs.length} className="value-pulse inline-block text-muted-foreground">
               · cucinata {logs.length} volte
@@ -97,11 +106,12 @@ export function CookLogSection({
           )}
         </h2>
         <Button type="button" size="sm" onClick={markCooked} disabled={marking}>
+          <Icon icon={Timbro} size="sm" />
           {marking ? "Aggiornamento..." : "Segna come cucinata"}
         </Button>
       </div>
 
-      {logs.length === 0 && <EmptyState title="Non ancora cucinata" />}
+      {logs.length === 0 && <EmptyState title="Non ancora cucinata" icon={Timbro} />}
       {/* always mounted, so the very first entry animates in too */}
       <ul className="-mt-3 divide-y divide-border">
         <AnimatePresence initial={false}>
@@ -166,92 +176,95 @@ function CookLogItem({
   }
 
   return (
-    <div className="py-3">
-      <div className="flex flex-wrap items-center gap-x-4">
-        <span className="text-sm font-medium text-muted-foreground">
-          {formatDate(log.cookedAt)} · {log.user.name}
-        </span>
+    <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3 sm:grid-cols-[9rem_1fr]">
+      <div className="data pt-1 text-muted-foreground">
+        <span className="block text-foreground">{mealOfDay(new Date(log.cookedAt))} · {formatDate(log.cookedAt)}</span>
+        <span className="block truncate">{log.user.name}</span>
+      </div>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-4">
+          {isOwn ? (
+            <StarRating value={log.rating} onChange={(rating) => onPatch({ rating })} />
+          ) : (
+            log.rating !== null && (
+              <p className="flex items-center gap-0.5 text-primary" aria-label={`${log.rating} stelle su 5`}>
+                {Array.from({ length: log.rating }, (_, i) => (
+                  <Icon key={i} icon={Star} size="sm" className="fill-current" />
+                ))}
+              </p>
+            )
+          )}
+          {isOwn && (
+            <div className="ml-auto flex items-center">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                aria-label={log.photoFilename ? "Cambia foto" : "Aggiungi foto"}
+                className="px-2"
+              >
+                <Icon icon={Camera} size="sm" className={uploading ? "animate-pulse" : ""} />
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  void handleFile(e.target.files?.[0]);
+                  e.target.value = ""; // allow re-picking the same file
+                }}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onRemove}
+                aria-label="Rimuovi voce"
+                className="px-2 hover:text-destructive"
+              >
+                <Icon icon={X} size="sm" />
+              </Button>
+            </div>
+          )}
+        </div>
+
         {isOwn ? (
-          <StarRating value={log.rating} onChange={(rating) => onPatch({ rating })} />
+          <textarea
+            placeholder="Note (opzionale)"
+            aria-label="Note"
+            defaultValue={log.notes ?? ""}
+            onBlur={(e) => {
+              const notes = e.target.value.trim() || null;
+              if (notes !== log.notes) onPatch({ notes });
+            }}
+            rows={1}
+            maxLength={2000}
+            // borderless until hovered/focused: a full input box on every entry is visual noise
+            className="-mx-2 mt-1 block w-[calc(100%+1rem)] resize-none rounded-sm border border-transparent bg-transparent px-2 py-1.5 text-sm text-foreground transition-[border-color,background-color] duration-200 [field-sizing:content] placeholder:text-muted-foreground hover:border-border focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
+          />
         ) : (
-          log.rating !== null && (
-            <p className="flex items-center gap-0.5 text-primary" aria-label={`${log.rating} stelle su 5`}>
-              {Array.from({ length: log.rating }, (_, i) => (
-                <Star key={i} className="h-4 w-4" fill="currentColor" aria-hidden="true" />
-              ))}
-            </p>
-          )
+          log.notes && <p className="mt-2 whitespace-pre-wrap text-sm">{log.notes}</p>
         )}
-        {isOwn && (
-          <div className="ml-auto flex items-center">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
-              aria-label={log.photoFilename ? "Cambia foto" : "Aggiungi foto"}
-              className="px-2"
-            >
-              <Camera className={`h-4 w-4 ${uploading ? "animate-pulse" : ""}`} aria-hidden="true" />
-            </Button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                void handleFile(e.target.files?.[0]);
-                e.target.value = ""; // allow re-picking the same file
-              }}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onRemove}
-              aria-label="Rimuovi voce"
-              className="px-2 hover:text-destructive"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </Button>
+
+        {log.photoFilename && (
+          <div className="relative mt-2 inline-block">
+            <StepImageThumb filename={log.photoFilename} alt={photoAlt} className="h-24 w-24" />
+            {isOwn && (
+              <button
+                type="button"
+                onClick={() => onRemovePhoto(log.photoFilename!)}
+                aria-label="Rimuovi foto"
+                className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-sm bg-scrim text-white backdrop-blur-sm hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
+              >
+                <Icon icon={X} size="sm" />
+              </button>
+            )}
           </div>
         )}
       </div>
-
-      {log.photoFilename && (
-        <div className="relative mt-2 inline-block">
-          <StepImageThumb filename={log.photoFilename} alt={photoAlt} className="h-24 w-24" />
-          {isOwn && (
-            <button
-              type="button"
-              onClick={() => onRemovePhoto(log.photoFilename!)}
-              aria-label="Rimuovi foto"
-              className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-scrim text-white backdrop-blur-sm hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      )}
-
-      {isOwn ? (
-        <textarea
-          placeholder="Note (opzionale)"
-          aria-label="Note"
-          defaultValue={log.notes ?? ""}
-          onBlur={(e) => {
-            const notes = e.target.value.trim() || null;
-            if (notes !== log.notes) onPatch({ notes });
-          }}
-          rows={1}
-          maxLength={2000}
-          // borderless until hovered/focused: a full input box on every entry is visual noise
-          className="-mx-2 mt-1 block w-[calc(100%+1rem)] resize-none rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm text-foreground transition-[border-color,background-color,box-shadow] duration-200 [field-sizing:content] placeholder:text-muted-foreground hover:border-border focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
-        />
-      ) : (
-        log.notes && <p className="mt-2 whitespace-pre-wrap text-sm">{log.notes}</p>
-      )}
     </div>
   );
 }

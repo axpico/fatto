@@ -2,31 +2,21 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronUp, Clock, Search, SlidersHorizontal, Star, Users, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { type RecipeCardData } from "@/components/RecipeCard";
 import { RecipeList, VIEW_STORAGE_KEY, VIEW_EVENT, resolveRecipeView } from "@/components/RecipeList";
-import { TagFilterPanel } from "@/components/TagFilterPanel";
+import { SearchFilters, SortSelect, type Sort, type TagMode, type SearchTag as Tag } from "@/components/SearchFilters";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
-import { Badge, pillButtonClasses } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { loadJson, readErrorMessage } from "@/lib/clientFetch";
-import { RECIPE_SORTS, type RecipeSort } from "@/lib/recipeStats";
 import { useSuggestions } from "@/lib/useSuggestions";
 import { useLocalStorageSync } from "@/lib/useLocalStorageSync";
-import { ChipInput } from "@/components/ui/ChipInput";
-
-type Tag = { id: string; name: string };
-type TagMode = "all" | "any";
-type Sort = "relevance" | "best-match" | RecipeSort;
-
-const RATING_OPTIONS = [3, 4, 5];
-const TIME_OPTIONS = [15, 30, 45, 60];
 
 export default function SearchPage() {
   return (
@@ -182,12 +172,6 @@ function SearchPageContent() {
     setExplicitSort(null);
   }
 
-  const sortOptions: { value: Sort; label: string }[] = [
-    { value: "relevance", label: "Rilevanza" },
-    { value: "best-match", label: "Miglior abbinamento" },
-    ...RECIPE_SORTS,
-  ];
-
   return (
     <div className="page-shell space-y-6">
       <div className="page-header">
@@ -201,7 +185,7 @@ function SearchPageContent() {
 
       <div className="space-y-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Icon icon={Search} size="lg" className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={queryInputRef}
             type="search"
@@ -209,7 +193,7 @@ function SearchPageContent() {
             placeholder="Cerca per titolo o descrizione"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-16 rounded-none border-0 border-b-2 border-border-strong bg-transparent pl-11 pr-12 font-display text-3xl uppercase [font-stretch:68%] focus-visible:border-primary focus-visible:ring-0 sm:text-4xl [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -219,9 +203,9 @@ function SearchPageContent() {
                 queryInputRef.current?.focus();
               }}
               aria-label="Cancella ricerca"
-              className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-secondary hover:text-foreground"
+              className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-surface-secondary hover:text-foreground"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
+              <Icon icon={X} size="sm" />
             </button>
           )}
         </div>
@@ -237,7 +221,7 @@ function SearchPageContent() {
                   aria-label={`Rimuovi filtro ${f.label}`}
                   className="-my-2.5 -mr-2 flex min-h-10 min-w-10 items-center justify-center text-primary/70 hover:text-primary"
                 >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Icon icon={X} size="sm" />
                 </button>
               </Badge>
             ))}
@@ -253,7 +237,7 @@ function SearchPageContent() {
           className="w-full justify-between sm:hidden"
         >
           <span className="flex items-center gap-1.5">
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <Icon icon={SlidersHorizontal} size="sm" />
             Filtri
             {activeFilterCount > 0 && (
               <Badge variant="accent" size="sm">
@@ -261,169 +245,63 @@ function SearchPageContent() {
               </Badge>
             )}
             {filtersOpen && status === "done" && (
-              <span className="font-normal text-muted-foreground">
+              <span className="whitespace-nowrap font-normal text-muted-foreground">
                 · {results.length} {results.length === 1 ? "ricetta" : "ricette"}
               </span>
             )}
           </span>
-          {filtersOpen ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+          {filtersOpen ? <Icon icon={ChevronUp} size="sm" /> : <Icon icon={ChevronDown} size="sm" />}
         </Button>
       </div>
 
-      <Card id="search-filters-panel" className={`space-y-6 p-4 sm:p-5 ${filtersOpen ? "" : "hidden sm:block"}`}>
-      <div>
-        <TagFilterPanel
-          tags={tags}
-          selectedTagIds={selectedTagIds}
-          tagMode={tagMode}
-          onToggleTag={toggleTag}
-          onModeChange={setTagMode}
-        />
-      </div>
-
-      <div>
-        <p className="text-sm font-medium text-foreground">Cosa posso cucinare?</p>
-        <p className="mb-3 text-sm text-muted-foreground">Aggiungi gli ingredienti che hai già a disposizione.</p>
-        <ChipInput
-          value={ingredients}
-          onChange={setIngredients}
-          placeholder="Es. pomodoro, poi invio"
-          normalize={(raw) => raw.trim().toLowerCase()}
-          suggestions={ingredientSuggestions}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Prep. entro (min)
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {TIME_OPTIONS.map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={prepMax === String(v)}
-                onClick={() => setPrepMax(prepMax === String(v) ? "" : String(v))}
-                className={pillButtonClasses(prepMax === String(v))}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            placeholder="o minuti esatti"
-            aria-label="Prep. entro, minuti esatti"
-            value={prepMax}
-            onChange={(e) => setPrepMax(e.target.value)}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Cottura entro (min)
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {TIME_OPTIONS.map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={cookMax === String(v)}
-                onClick={() => setCookMax(cookMax === String(v) ? "" : String(v))}
-                className={pillButtonClasses(cookMax === String(v))}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            placeholder="o minuti esatti"
-            aria-label="Cottura entro, minuti esatti"
-            value={cookMax}
-            onChange={(e) => setCookMax(e.target.value)}
-          />
-        </div>
-        <Input
-          label={
-            <span className="flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5" aria-hidden="true" /> Porzioni almeno
-            </span>
-          }
-          type="number"
-          min={1}
-          placeholder="es. 4"
-          value={servingsMin}
-          onChange={(e) => setServingsMin(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <p className="mb-2 text-sm font-medium text-foreground">Valutazione minima</p>
-        <div className="flex flex-wrap gap-2">
-          {RATING_OPTIONS.map((r) => (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={ratingMin === String(r)}
-              onClick={() => setRatingMin(ratingMin === String(r) ? "" : String(r))}
-              className={pillButtonClasses(ratingMin === String(r))}
-            >
-              {r}+
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={favoritesOnly}
-            onClick={() => setFavoritesOnly((v) => !v)}
-            className={pillButtonClasses(favoritesOnly)}
-          >
-            <Star className="h-3.5 w-3.5" aria-hidden="true" /> Solo preferiti
-          </button>
-        </div>
-      </div>
+      <div id="search-filters-panel" className={`space-y-6 border-t border-border pt-5 ${filtersOpen ? "" : "hidden sm:block"}`}>
+      <SearchFilters
+        tags={tags}
+        selectedTagIds={selectedTagIds}
+        tagMode={tagMode}
+        onToggleTag={toggleTag}
+        onTagModeChange={setTagMode}
+        ingredients={ingredients}
+        onIngredientsChange={setIngredients}
+        ingredientSuggestions={ingredientSuggestions}
+        prepMax={prepMax}
+        onPrepMaxChange={setPrepMax}
+        cookMax={cookMax}
+        onCookMaxChange={setCookMax}
+        servingsMin={servingsMin}
+        onServingsMinChange={setServingsMin}
+        ratingMin={ratingMin}
+        onRatingMinChange={setRatingMin}
+        favoritesOnly={favoritesOnly}
+        onFavoritesOnlyChange={setFavoritesOnly}
+      />
 
       <Button type="button" onClick={() => setFiltersOpen(false)} className="w-full sm:hidden">
         {status === "done" ? `Mostra ${results.length} ${results.length === 1 ? "ricetta" : "ricette"}` : "Mostra risultati"}
       </Button>
-      </Card>
+      </div>
 
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="section-title">Risultati</h2>
           <div className="flex items-center gap-3">
             {status === "loading" && loadedOnce && <Spinner className="h-4 w-4" />}
-            {loadedOnce && <span aria-live="polite" className="text-sm text-muted-foreground">{results.length} {results.length === 1 ? "ricetta" : "ricette"}</span>}
-            <Select
-              aria-label="Ordina per"
-              value={sort}
-              onChange={(e) => setExplicitSort(e.target.value as Sort)}
-              className="w-auto min-h-9 py-1 text-sm"
-            >
-              {sortOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </Select>
+            {loadedOnce && <span aria-live="polite" className="data whitespace-nowrap text-muted-foreground">{results.length} {results.length === 1 ? "ricetta" : "ricette"}</span>}
+            <SortSelect value={sort} onChange={setExplicitSort} />
           </div>
         </div>
       <div>
         {!loadedOnce && view === "grid" && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <Skeleton key={i} className="aspect-[4/5] border-transparent shadow-none" />
+              <Skeleton key={i} className="aspect-[4/5] rounded-sm" />
             ))}
           </div>
         )}
         {!loadedOnce && view === "list" && (
           <div className="space-y-3">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="list-row h-[88px] border-transparent shadow-none" />
+              <Skeleton key={i} className="h-[88px] rounded-sm" />
             ))}
           </div>
         )}
@@ -434,6 +312,7 @@ function SearchPageContent() {
         )}
         {status === "done" && results.length === 0 && (
           <EmptyState
+            icon={SearchX}
             title="Nessuna ricetta trovata"
             description="Prova a cambiare i filtri o cerca un ingrediente diverso."
             action={

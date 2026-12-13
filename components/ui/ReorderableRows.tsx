@@ -3,8 +3,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus, ChevronUp, ChevronDown } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { moveItem } from "@/lib/arrayMove";
+
+// 32px square icon buttons (reorder, delete); the move buttons stay real buttons for keyboard/AT users
+export const rowButtonClasses =
+  "flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark disabled:opacity-30 sm:mt-1";
 
 function newKey() {
   return crypto.randomUUID();
@@ -19,6 +24,7 @@ export function ReorderableRows<T>({
   renderFields,
   renderOptional,
   renderIndex,
+  optionalInline = true,
 }: {
   items: T[];
   onChange: (rows: T[]) => void;
@@ -28,8 +34,10 @@ export function ReorderableRows<T>({
   onAdd: () => T;
   renderFields: (item: T, index: number, update: (patch: Partial<T>) => void) => ReactNode;
   renderOptional?: (item: T, index: number, update: (patch: Partial<T>) => void) => ReactNode;
-  /** Optional label (e.g. step number) shown above the move-up/down buttons. */
+  /** Optional label (e.g. step number) shown before the move-up/down buttons. */
   renderIndex?: (index: number) => ReactNode;
+  /** true: renderOptional sits on the same line as the fields; false: on its own line below. */
+  optionalInline?: boolean;
 }) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -74,7 +82,7 @@ export function ReorderableRows<T>({
   }
 
   return (
-    <div ref={containerRef} className="space-y-2">
+    <div ref={containerRef}>
       <AnimatePresence initial={false}>
         {items.map((row, index) => (
           <motion.div
@@ -93,56 +101,50 @@ export function ReorderableRows<T>({
               setDragIndex(null);
             }}
             onDragEnd={() => setDragIndex(null)}
-            className={`relative rounded-lg bg-surface-sunken p-2 pr-12 transition-opacity ${dragIndex === index ? "opacity-40" : ""}`}
+            className={`flex flex-wrap items-start gap-x-2 gap-y-1.5 border-b border-border py-3 transition-opacity ${dragIndex === index ? "opacity-40" : ""}`}
           >
-            <div className="flex items-start gap-2">
-              <div className="flex shrink-0 flex-col items-center">
-                {renderIndex && (
-                  <span className="pt-1.5 pb-0.5 text-sm font-medium text-muted-foreground">
-                    {renderIndex(index)}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => move(index, index - 1)}
-                  disabled={index === 0}
-                  aria-label={`Sposta ${itemLabel} su`}
-                  className="flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30"
-                >
-                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => move(index, index + 1)}
-                  disabled={index === items.length - 1}
-                  aria-label={`Sposta ${itemLabel} giù`}
-                  className="flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30"
-                >
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
-                {renderFields(row, index, (patch) => update(index, patch))}
-              </div>
+            <div className="order-1 flex shrink-0 items-center gap-0.5">
+              {renderIndex && <span className="mr-1 min-w-9">{renderIndex(index)}</span>}
+              <button
+                type="button"
+                onClick={() => move(index, index - 1)}
+                disabled={index === 0}
+                aria-label={`Sposta ${itemLabel} su`}
+                className={`${rowButtonClasses} hover:text-foreground`}
+              >
+                <Icon icon={ChevronUp} size="sm" />
+              </button>
+              <button
+                type="button"
+                onClick={() => move(index, index + 1)}
+                disabled={index === items.length - 1}
+                aria-label={`Sposta ${itemLabel} giù`}
+                className={`${rowButtonClasses} hover:text-foreground`}
+              >
+                <Icon icon={ChevronDown} size="sm" />
+              </button>
+            </div>
+            <div className="order-2 flex min-w-[14rem] flex-1 basis-full sm:basis-0 flex-wrap items-start gap-2">
+              {renderFields(row, index, (patch) => update(index, patch))}
             </div>
             {renderOptional && (
-              <div className="mt-1.5 pl-7">{renderOptional(row, index, (patch) => update(index, patch))}</div>
+              <div className={optionalInline ? "order-3 flex h-10 items-center whitespace-nowrap" : "order-5 w-full sm:pl-1"}>
+                {renderOptional(row, index, (patch) => update(index, patch))}
+              </div>
             )}
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onClick={() => remove(index)}
               aria-label={`Rimuovi ${itemLabel}`}
-              className="absolute right-1 top-1 min-h-11 min-w-11 justify-center px-2 hover:text-destructive"
+              className={`${rowButtonClasses} order-4 ml-auto hover:text-destructive sm:ml-0`}
             >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </Button>
+              <Icon icon={X} size="sm" />
+            </button>
           </motion.div>
         ))}
       </AnimatePresence>
-      <Button type="button" variant="secondary" size="sm" onClick={add} className="border-dashed">
-        <Plus className="h-4 w-4" aria-hidden="true" /> {addLabel}
+      <Button type="button" variant="secondary" size="sm" onClick={add} className="mt-3 border-dashed">
+        <Icon icon={Plus} size="sm" /> {addLabel}
       </Button>
     </div>
   );

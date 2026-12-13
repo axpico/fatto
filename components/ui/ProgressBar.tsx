@@ -9,7 +9,7 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken"
+        className="h-1.5 w-full overflow-hidden rounded-sm bg-surface-sunken"
       >
         <div className="h-full bg-primary transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
       </div>

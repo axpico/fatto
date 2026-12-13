@@ -2,10 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Star } from "lucide-react";
+import { ArrowDownAZ, Clock3, Flame, History, Star, Timer } from "lucide-react";
+import { Icon, type IconComponent } from "@/components/ui/Icon";
 import { pillButtonClasses } from "@/components/ui/Badge";
 import { Select } from "@/components/ui/Select";
 import { SortPillLabel } from "@/components/SortPillLabel";
+
+// icons live here, not in the server page: component functions can't cross the server/client boundary
+const SORT_ICONS: Record<string, IconComponent> = {
+  recent: Clock3,
+  "most-cooked": Flame,
+  "top-rated": Star,
+  stale: History,
+  "prep-time": Timer,
+  alpha: ArrowDownAZ,
+};
 
 type SortOption = { value: string; label: string; href: string };
 
@@ -43,12 +54,12 @@ export function SortFilterBar({
           aria-pressed={favoritesOnly}
           className={`${pillButtonClasses(favoritesOnly)} shrink-0 whitespace-nowrap`}
         >
-          <Star className="h-3.5 w-3.5" aria-hidden="true" /> Preferiti
+          <Icon icon={Star} size="sm" /> Preferiti
         </Link>
       </div>
 
       {/* tablet/desktop: pill row */}
-      <div className="hidden gap-2 overflow-x-auto pb-1 sm:flex">
+      <div className="hidden gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex">
         {sorts.map((s) => (
           <Link
             key={s.value}
@@ -56,11 +67,11 @@ export function SortFilterBar({
             aria-current={activeSort === s.value ? "true" : undefined}
             className={pillButtonClasses(activeSort === s.value)}
           >
-            <SortPillLabel label={s.label} />
+            <SortPillLabel label={s.label} icon={SORT_ICONS[s.value]} />
           </Link>
         ))}
         <Link href={favoriteHref} aria-pressed={favoritesOnly} className={pillButtonClasses(favoritesOnly)}>
-          <Star className="h-3.5 w-3.5" aria-hidden="true" /> <SortPillLabel label="Preferiti" />
+          <SortPillLabel label="Preferiti" icon={Star} />
         </Link>
       </div>
     </>

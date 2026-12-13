@@ -1,7 +1,7 @@
 import { House, Search, Plus, Shuffle, Settings } from "lucide-react";
 
 export const NAV_ITEMS = [
-  { href: "/", label: "Ricette", icon: House },
+  { href: "/", label: "Stasera", icon: House },
   { href: "/search", label: "Cerca", icon: Search },
   { href: "/decidi", label: "Decidi", icon: Shuffle },
   { href: "/import", label: "Importa", icon: Plus },

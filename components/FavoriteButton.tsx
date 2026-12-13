@@ -2,6 +2,7 @@
 
 import { useState, type MouseEvent } from "react";
 import { Star } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { buttonClasses } from "@/components/ui/Button";
 import { NETWORK_ERROR, reportIfFailed } from "@/lib/clientFetch";
@@ -50,13 +51,12 @@ export function FavoriteButton({
       disabled={pending}
       aria-pressed={favorite}
       aria-label={favorite ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}
-      className={className ?? buttonClasses("ghost", "icon")}
+      className={className ?? buttonClasses("secondary", "icon")}
     >
-      <Star
-        className={`h-4 w-4 ${favorite ? "fill-primary text-primary" : ""} ${pulse ? "favorite-pulse" : ""}`}
-        onAnimationEnd={() => setPulse(false)}
-        aria-hidden="true"
-      />
+      {/* wrapper carries the pulse: Icon takes no event props */}
+      <span className={`inline-flex ${pulse ? "favorite-pulse" : ""}`} onAnimationEnd={() => setPulse(false)}>
+        <Icon icon={Star} size="sm" className={favorite ? "fill-primary text-primary" : ""} />
+      </span>
     </button>
   );
 }

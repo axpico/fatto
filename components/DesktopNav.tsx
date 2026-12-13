@@ -1,38 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { NAV_ITEMS, isNavActive } from "@/lib/navItems";
-import { useMultiTap } from "@/lib/useMultiTap";
+import { Icon } from "@/components/ui/Icon";
+import { NAV_ITEMS } from "@/lib/navItems";
+import { useNavState } from "@/lib/useNavState";
 
 export function DesktopNav() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const multiTapHome = useMultiTap(() => router.push("/ruota"));
+  const { isActive, multiTapHome } = useNavState();
 
   return (
     <nav aria-label="Navigazione desktop" className="hidden items-center gap-1 md:flex">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = isNavActive(pathname, href);
+      {NAV_ITEMS.map(({ href, label, icon: NavIcon }) => {
+        const active = isActive(href);
         return (
           <Link
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm transition-colors ${
-              active ? "text-primary" : "text-muted-foreground hover:bg-surface-secondary hover:text-foreground"
+            className={`relative inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors ${
+              active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
             {...(href === "/" && multiTapHome)}
           >
             {active && (
               <motion.span
-                layoutId="desktop-nav-pill"
-                className="absolute inset-0 rounded-md bg-accent"
+                layoutId="desktop-nav-bar"
+                className="absolute inset-x-3 -bottom-px h-[3px] bg-hour-mark"
                 transition={{ type: "spring", stiffness: 500, damping: 35 }}
               />
             )}
-            <Icon className="relative h-4 w-4" aria-hidden="true" />
+            <Icon icon={NavIcon} size="sm" className="relative" />
             <span className="relative">{label}</span>
           </Link>
         );

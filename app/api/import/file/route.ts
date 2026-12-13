@@ -1,21 +1,17 @@
-import { requireApiUser } from "@/lib/auth";
+import { guardImportRequest } from "@/lib/importRoute";
 import { extractTextFromImage, extractTextFromPdf } from "@/lib/ocr/extractText";
 import { extractRecipe } from "@/lib/ai/extractRecipe";
 import { AiTaskError } from "@/lib/ai/runAiTask";
 import { streamNdjson, writeExtractionError } from "@/lib/ndjson";
 import { MAX_UPLOAD_BYTES } from "@/lib/uploads";
-import { checkImportRateLimit } from "@/lib/rateLimit";
 
 const MIN_PDF_TEXT_LENGTH = 50;
 
 // Risposta NDJSON in streaming, stesso pattern di app/api/import/video/route.ts: una riga
 // { stage } per avanzamento, poi una riga finale { done: true, ...ricetta } o { done: true, error }.
 export async function POST(request: Request) {
-  const { user, unauthorized } = await requireApiUser();
-  if (unauthorized) return unauthorized;
-
-  const rateLimited = checkImportRateLimit(user.id);
-  if (rateLimited) return rateLimited;
+  const guard = await guardImportRequest();
+  if (guard.error) return guard.error;
 
   const formData = await request.formData();
   const file = formData.get("file");

@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 
 export function LogoutButton() {
@@ -14,7 +16,7 @@ export function LogoutButton() {
 
   return (
     <Button type="button" variant="ghost" size="sm" onClick={handleLogout} className="px-2">
-      Esci
+      <Icon icon={LogOut} size="sm" /> Esci
     </Button>
   );
 }

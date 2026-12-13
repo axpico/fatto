@@ -1,36 +1,59 @@
 @import "tailwindcss";
 
-/* Light theme — refined warm off-white. Photos are the only saturated thing. */
+/* Light theme — daylight tile wall: cool, flat, ink-on-white. Photos are the only saturated thing
+   besides the hour block (see --hour-* below). */
 :root {
-  --background: #f7f2e9;
-  --foreground: #241d13;
-  --surface: #fffdf8;
-  --surface-secondary: #efe7d8;
-  --surface-sunken: #e9dfcc;
-  --border: #e0d5c0;
-  --border-strong: #cbb996;
-  --muted-foreground: #7a6b53;
-  --primary: #c2600f;
-  --primary-hover: #a44e08;
-  --primary-foreground: #fffaf3;
-  --accent: #f5e7d4;
-  --success: #2f7d57;
-  --warning: #a3650f;
-  --destructive: #dc2626;
-  --destructive-hover: #b91c1c;
+  --background: #eceeee;
+  --foreground: #111315;
+  --surface: #f8f9f9;
+  --surface-secondary: #e2e5e5;
+  --surface-sunken: #d9dddd;
+  --border: #c9cfcf;
+  --border-strong: #9aa3a3;
+  --muted-foreground: #5a6262;
+  --primary: #111315;
+  --primary-hover: #2b3033;
+  --primary-foreground: #f8f9f9;
+  --accent: var(--hour-bg);
+  --success: #1f7a4d;
+  --warning: #9a5b00;
+  --destructive: #c62828;
+  --destructive-hover: #a31f1f;
 
   /* photo overlays (controls on images) and modal backdrops */
   --scrim: rgb(20 14 8 / 0.45);
 
-  /* Named e1/e2 so @theme can point shadow-sm/shadow-md at them without a
-     circular self-reference. Theme blocks override these values. */
-  --shadow-e1: 0 1px 2px rgb(60 40 20 / 0.05), 0 1px 3px rgb(60 40 20 / 0.06);
-  --shadow-e2: 0 8px 28px rgb(60 40 20 / 0.10);
-  --glow: 0 0 0 1px rgb(194 96 15 / 0.18), 0 10px 34px rgb(194 96 15 / 0.14);
+  /* Depth comes from 1px borders, not shadows: shadow-sm/shadow-md map to none. */
+  --shadow-e1: none;
+  --shadow-e2: none;
+  /* kept as a no-op so callers still using shadow-[var(--glow)] compile and render flat */
+  --glow: none;
+}
 
-  --grain-blend: multiply;
-  --grain-opacity: 0.05;
-  --vignette: transparent;
+/* Hour slot: the pre-paint script in lib/theme.ts sets html[data-slot] from the local hour.
+   No data-slot (JS off) behaves like sera. Each slot copies a real kitchen light and colors only
+   the "hour block" (hero, cook-mode band, FATTO stamp, active nav marker). */
+:root,
+:root[data-slot="sera"] {
+  --hour-bg: #f2a65a;
+  --hour-ink: #2a1404;
+  /* --hour-mark sits on the page ground (nav marker, step numerals, focus rings) as well as on
+     the hour block, so each value clears 3:1 on both grounds of its theme */
+  --hour-mark: #9a3509;
+}
+:root[data-slot="giorno"] {
+  --hour-bg: #cfe3e8;
+  --hour-ink: #0b2a33;
+  --hour-mark: #1d6f86;
+}
+:root[data-slot="notte"] {
+  --hour-bg: #101317;
+  --hour-ink: #f3e3a6;
+  /* the hood-lamp yellow is unreadable on the light page ground (1.1:1): darker brass here */
+  --hour-mark: #a8841c;
+}
+:root[data-theme="dark"][data-slot="notte"] {
+  --hour-mark: #f3e3a6;
 }
 
 @theme inline {
@@ -51,48 +74,50 @@
   --color-destructive: var(--destructive);
   --color-destructive-hover: var(--destructive-hover);
   --color-scrim: var(--scrim);
+  --color-hour-bg: var(--hour-bg);
+  --color-hour-ink: var(--hour-ink);
+  --color-hour-mark: var(--hour-mark);
   /* in @theme (not :root) so Tailwind's rounded-* utilities own the scale; rounded-2xl is
      unused on purpose: xl is the largest radius in this app */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-  --font-sans: var(--font-geist-sans);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --font-sans: var(--font-titillium);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-archivo);
   --shadow-sm: var(--shadow-e1);
   --shadow-md: var(--shadow-e2);
 }
 
-/* Dark theme — deep warm near-black with an amber ember glow. The init script in app/layout.tsx
+/* Dark theme — near-black kitchen, same flat ink logic. The init script in app/layout.tsx
    resolves stored choice vs. OS preference into data-theme before paint, so this is the only
    dark ruleset needed (no separate prefers-color-scheme block to keep in sync). */
 :root[data-theme="dark"] {
-  --background: #14110d;
-  --foreground: #f3ece0;
-  --surface: #1c1813;
-  --surface-secondary: #241f18;
-  --surface-sunken: #100d09;
-  --border: #2e2820;
-  --border-strong: #443a2c;
-  --muted-foreground: #a1927b;
-  --primary: #f0a24b;
-  --primary-hover: #ffb968;
-  --primary-foreground: #1a140c;
-  --accent: #2c2116;
+  --background: #0e1012;
+  --foreground: #eef0f0;
+  --surface: #16191b;
+  --surface-secondary: #1e2224;
+  --surface-sunken: #0a0b0c;
+  --border: #2a2f32;
+  --border-strong: #454c50;
+  --muted-foreground: #9aa3a6;
+  --primary: #eef0f0;
+  --primary-hover: #d3d8d9;
+  --primary-foreground: #0e1012;
   --success: #6bbf8f;
   --warning: #e0a53c;
   --destructive: #f2635a;
   --destructive-hover: #ef4444;
   --scrim: rgb(0 0 0 / 0.55);
+}
 
-  --shadow-e1: 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35);
-  --shadow-e2: 0 14px 44px rgb(0 0 0 / 0.55);
-  --glow: 0 0 0 1px rgb(240 162 75 / 0.28), 0 12px 44px rgb(240 162 75 / 0.20);
-
-  --grain-blend: soft-light;
-  --grain-opacity: 0.06;
-  --vignette: radial-gradient(130% 100% at 50% -10%, rgb(240 162 75 / 0.06), transparent 55%);
+/* the sera orange is dimmed in dark mode (the other slots stay as in light) */
+:root[data-theme="dark"][data-slot="sera"],
+:root[data-theme="dark"]:not([data-slot]) {
+  --hour-bg: #c9803f;
+  /* on the dark page the deep orange drops to 2.2:1; the light sun tone reads at 9:1 */
+  --hour-mark: #f2a65a;
 }
 
 body {
@@ -101,33 +126,40 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Static film grain + a soft warm vignette for depth. No animation — the drift
-   was pure decoration. Fixed overlay so it never scrolls or repaints on layout. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  mix-blend-mode: var(--grain-blend);
-  opacity: var(--grain-opacity);
+/* Display type: condensed Archivo. Unlayered on purpose so it wins over font-semibold & co. that
+   callers still put next to font-display. */
+.font-display {
+  font-stretch: 68%;
+  font-weight: 800;
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: var(--vignette);
+/* Slot-switched copy (e.g. "Stasera" vs "Oggi"): all variants are in the HTML, CSS shows the one
+   matching html[data-slot] — no JS render, so no hydration mismatch. `revert` keeps span inline
+   and div block. Without data-slot, sera shows. */
+.slot-giorno,
+.slot-sera,
+.slot-notte {
+  display: none;
+}
+html[data-slot="giorno"] .slot-giorno,
+html[data-slot="sera"] .slot-sera,
+html[data-slot="notte"] .slot-notte,
+html:not([data-slot]) .slot-sera {
+  display: revert;
 }
 
-/* Keep app content above the fixed grain/vignette overlays. */
-body > * {
-  position: relative;
-  z-index: 1;
+/* The hour block: hero, cook-mode band, FATTO stamp. Sera adds tapparella slats (the only
+   gradient in the app); notte adds a 2px lamp rule on top. */
+.hour-block {
+  background-color: var(--hour-bg);
+  color: var(--hour-ink);
+}
+html[data-slot="sera"] .hour-block,
+html:not([data-slot]) .hour-block {
+  background-image: repeating-linear-gradient(180deg, transparent 0 22px, rgb(42 20 4 / 0.1) 22px 30px);
+}
+html[data-slot="notte"] .hour-block {
+  border-top: 2px solid var(--hour-mark);
 }
 
 @keyframes enter {
@@ -158,6 +190,13 @@ body > * {
   to { opacity: 1; transform: scale(1); }
 }
 
+@keyframes fatto-stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+  35% { opacity: 1; transform: scale(1) rotate(-6deg); }
+  75% { opacity: 1; transform: scale(1) rotate(-6deg); }
+  100% { opacity: 0; transform: scale(1.04) rotate(-6deg); }
+}
+
 @keyframes img-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -175,19 +214,77 @@ body > * {
   100% { transform: translateX(0); }
 }
 
+/* Slats: content appears (and leaves) through 5 horizontal bands that open top to bottom, like a
+   tapparella being raised. clip-path polygons with the same vertex count so they interpolate.
+   .slat-in: hour block mount / "Un'altra" swap. .slat-out: the 220ms reverse (unmount on animationend). */
+@keyframes slat-in {
+  0% { clip-path: polygon(0 0%, 100% 0%, 100% 0%, 0 0%, 0 20%, 100% 20%, 100% 20%, 0 20%, 0 40%, 100% 40%, 100% 40%, 0 40%, 0 60%, 100% 60%, 100% 60%, 0 60%, 0 80%, 100% 80%, 100% 80%, 0 80%); }
+  50% { clip-path: polygon(0 0%, 100% 0%, 100% 20%, 0 20%, 0 20%, 100% 20%, 100% 35%, 0 35%, 0 40%, 100% 40%, 100% 50%, 0 50%, 0 60%, 100% 60%, 100% 65%, 0 65%, 0 80%, 100% 80%, 100% 80%, 0 80%); }
+  100% { clip-path: polygon(0 0%, 100% 0%, 100% 20%, 0 20%, 0 20%, 100% 20%, 100% 40%, 0 40%, 0 40%, 100% 40%, 100% 60%, 0 60%, 0 60%, 100% 60%, 100% 80%, 0 80%, 0 80%, 100% 80%, 100% 100%, 0 100%); }
+}
+@keyframes slat-out {
+  0% { clip-path: polygon(0 0%, 100% 0%, 100% 20%, 0 20%, 0 20%, 100% 20%, 100% 40%, 0 40%, 0 40%, 100% 40%, 100% 60%, 0 60%, 0 60%, 100% 60%, 100% 80%, 0 80%, 0 80%, 100% 80%, 100% 100%, 0 100%); }
+  50% { clip-path: polygon(0 0%, 100% 0%, 100% 20%, 0 20%, 0 20%, 100% 20%, 100% 35%, 0 35%, 0 40%, 100% 40%, 100% 50%, 0 50%, 0 60%, 100% 60%, 100% 65%, 0 65%, 0 80%, 100% 80%, 100% 80%, 0 80%); }
+  100% { clip-path: polygon(0 0%, 100% 0%, 100% 0%, 0 0%, 0 20%, 100% 20%, 100% 20%, 0 20%, 0 40%, 100% 40%, 100% 40%, 0 40%, 0 60%, 100% 60%, 100% 60%, 0 60%, 0 80%, 100% 80%, 100% 80%, 0 80%); }
+}
+
+/* Sera tapparella lifts a little with page scroll; only where scroll-driven animations exist and
+   motion is allowed (a scroll timeline ignores the reduced-motion duration trick below). */
+@keyframes slat-raise {
+  from { background-position-y: 0; }
+  to { background-position-y: -15px; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="sera"] .hour-block {
+      animation: slat-raise linear both;
+      animation-timeline: scroll();
+    }
+  }
+}
+
 @layer components {
   /* one content width app-wide (matches the nav bar); narrow for single-column tools */
   .page-shell { @apply mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-8; }
   .page-shell-narrow { @apply max-w-md; }
   /* the only page header pattern: h1.page-title + optional .page-description, action on the right */
   .page-header { @apply flex flex-wrap items-end justify-between gap-3; }
-  .section-title { @apply font-display text-xl font-semibold text-foreground; }
-  .page-title { @apply font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl; }
+  /* display type scale: weight/stretch repeated here because @apply font-display only sets the family */
+  .text-hero { @apply font-display uppercase text-foreground; font-size: clamp(4rem, 17vw, 11rem); font-stretch: 68%; font-weight: 800; line-height: 0.85; }
+  .page-title { @apply font-display uppercase text-foreground; font-size: clamp(2.5rem, 9vw, 5rem); font-stretch: 68%; font-weight: 800; line-height: 0.85; }
+  .section-title { @apply font-display text-lg uppercase tracking-wide text-foreground; font-stretch: 68%; font-weight: 800; }
+  /* exact data: minutes, grams, dates, counts */
+  .data { @apply font-mono text-[0.8125rem] tabular-nums; }
   .page-description { @apply mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground; }
-  .panel { @apply rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-5; }
-  .list-row { @apply rounded-lg border border-border bg-surface px-3 py-3 shadow-sm transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md; }
+  .panel { @apply rounded-xl border border-border bg-surface p-4 sm:p-5; }
+  .list-row { @apply rounded-lg border border-border bg-surface px-3 py-3 transition-[border-color] duration-200 hover:border-border-strong; }
+  .fatto-stamp { animation: fatto-stamp var(--stamp-duration, 1200ms) ease-out both; }
   .dialog-surface { animation: dialog-enter 180ms ease-out both; }
   .dialog-shake { animation: dialog-enter-shake 480ms ease-out both; }
+
+  .slat-in { animation: slat-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .slat-out { animation: slat-out 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  /* Checked ingredient: a 2px line is drawn left to right across the name (a line, not a gradient
+     fill), then the text dims. Toggle with data-checked="true". */
+  .strike {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 50%;
+    background-size: 0% 2px;
+    transition: background-size 240ms ease-out, color 240ms ease-out;
+  }
+  .strike[data-checked="true"] { background-size: 100% 2px; color: var(--muted-foreground); }
+
+  /* Physical buttons: 1px inset bottom edge, sinks 1px when pressed */
+  .press { box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 22%, transparent); }
+  .press:active { transform: translateY(1px); }
+
+  /* At night the kitchen is dark except tonight's answer: dim the list rows, restore on hover/focus */
+  .dim-night > * { transition: opacity 200ms ease-out; }
+  html[data-slot="notte"] .dim-night > * { opacity: 0.72; }
+  html[data-slot="notte"] .dim-night > *:hover,
+  html[data-slot="notte"] .dim-night > *:focus-within { opacity: 1; }
 
   .favorite-pulse { animation: favorite-pop 320ms ease-out; }
   .value-pulse { animation: value-pulse 220ms ease-out; }
@@ -228,7 +325,6 @@ body > * {
   }
 
   body { background: #fff; color: #000; }
-  body::before, body::after { display: none; }
 
   .img-fade-in {
     animation: none !important;

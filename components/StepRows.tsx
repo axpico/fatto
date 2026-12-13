@@ -1,6 +1,8 @@
 "use client";
 
-import { X } from "lucide-react";
+import { X, ImagePlus, Timer } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { FilePicker, FileChip } from "@/components/recipe-form/FilePicker";
 import { inputClasses } from "@/components/ui/Input";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ReorderableRows } from "@/components/ui/ReorderableRows";
@@ -13,9 +15,6 @@ export type StepRow = {
   imageFilename: string | null;
   imageFile: File | null;
 };
-
-const stepImageInputClasses =
-  "text-xs text-muted-foreground file:mr-2 file:min-h-9 file:rounded file:border-0 file:bg-surface-secondary file:px-2.5 file:py-1.5 file:text-xs";
 
 export function StepRows({
   value,
@@ -31,7 +30,12 @@ export function StepRows({
       itemLabel="passaggio"
       addLabel="Aggiungi passaggio"
       onAdd={() => ({ instruction: "", timerMinutes: null, optional: false, imageFilename: null, imageFile: null })}
-      renderIndex={(index) => `${index + 1}.`}
+      optionalInline={false}
+      renderIndex={(index) => (
+        <span className="font-display text-3xl font-extrabold leading-none text-hour-mark [font-stretch:68%]">
+          {index + 1}
+        </span>
+      )}
       renderFields={(row, _index, update) => (
         <>
           <textarea
@@ -40,9 +44,10 @@ export function StepRows({
             value={row.instruction}
             onChange={(e) => update({ instruction: e.target.value })}
             rows={4}
-            className={`min-w-0 w-full flex-1 ${inputClasses}`}
+            className={`min-w-0 w-full flex-1 basis-full sm:basis-0 ${inputClasses}`}
           />
-          <div className="flex flex-col items-start gap-1">
+          <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+            <Icon icon={Timer} size="sm" />
             <input
               type="number"
               inputMode="numeric"
@@ -50,10 +55,10 @@ export function StepRows({
               aria-label="Minuti timer"
               value={row.timerMinutes ?? ""}
               onChange={(e) => update({ timerMinutes: e.target.value ? Number(e.target.value) : null })}
-              className={`w-16 [appearance:textfield] ${inputClasses} [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
+              className={`data w-16 [appearance:textfield] ${inputClasses} [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
             />
-            <span className="text-xs text-muted-foreground">min timer</span>
-          </div>
+            min
+          </label>
         </>
       )}
       renderOptional={(row, _index, update) => (
@@ -63,26 +68,27 @@ export function StepRows({
             checked={row.optional}
             onChange={(e) => update({ optional: e.target.checked })}
           />
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             {row.imageFilename && !row.imageFile && (
               <UploadedImage filename={row.imageFilename} alt="" className="h-10 w-10 rounded-sm object-cover" />
             )}
-            <input
-              type="file"
+            <FilePicker
+              icon={ImagePlus}
+              label="Immagine"
+              ariaLabel="Immagine passaggio"
               accept="image/*"
               capture="environment"
-              aria-label="Immagine passaggio"
-              onChange={(e) => update({ imageFile: e.target.files?.[0] ?? null })}
-              className={stepImageInputClasses}
+              onFiles={(files) => update({ imageFile: files?.[0] ?? null })}
             />
+            {row.imageFile && <FileChip name={row.imageFile.name} />}
             {(row.imageFilename || row.imageFile) && (
               <button
                 type="button"
                 onClick={() => update({ imageFilename: null, imageFile: null })}
                 aria-label="Rimuovi immagine passaggio"
-                className="flex min-h-11 min-w-11 items-center justify-center text-muted-foreground hover:text-destructive"
+                className="flex min-h-9 min-w-9 items-center justify-center text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <Icon icon={X} size="sm" />
               </button>
             )}
           </div>

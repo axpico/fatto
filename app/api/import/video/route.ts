@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { requireApiUser } from "@/lib/auth";
+import { parseImportRequest } from "@/lib/importRoute";
 import { importFromVideo, VideoImportError } from "@/lib/videoImport";
 import { AiTaskError } from "@/lib/ai/runAiTask";
 import { streamNdjson, writeExtractionError } from "@/lib/ndjson";
-import { checkImportRateLimit } from "@/lib/rateLimit";
 
 const bodySchema = z.object({
   url: z.string().url(),
@@ -15,24 +14,15 @@ const bodySchema = z.object({
 // { done: true, ...ricetta } o { done: true, error }. Il client legge riga per riga per mostrare
 // un'etichetta di caricamento aggiornata durante un'operazione che può durare diversi minuti.
 export async function POST(request: Request) {
-  const { user, unauthorized } = await requireApiUser();
-  if (unauthorized) return unauthorized;
-
-  const rateLimited = checkImportRateLimit(user.id);
-  if (rateLimited) return rateLimited;
-
-  const body = await request.json().catch(() => null);
-  const parsed = bodySchema.safeParse(body);
-  if (!parsed.success) {
-    return Response.json({ error: "Link non valido" }, { status: 400 });
-  }
+  const { data, error } = await parseImportRequest(request, bodySchema, "Link non valido");
+  if (error) return error;
 
   return streamNdjson(request.signal, async (write, signal) => {
     try {
       const { recipe, provider, galleryFilenames, photoUrl, warnings } = await importFromVideo(
-        parsed.data.url,
-        parsed.data.notes,
-        parsed.data.platform,
+        data.url,
+        data.notes,
+        data.platform,
         (stage) => write({ stage }),
         signal,
       );

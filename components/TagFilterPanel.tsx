@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Search, Tag as TagIcon } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { pillButtonClasses } from "@/components/ui/Badge";
 
@@ -36,7 +37,7 @@ export function TagFilterPanel({
     <div>
       <div className="mb-2 flex items-center justify-between">
         <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-          <TagIcon className="h-3.5 w-3.5" aria-hidden="true" /> Filtra per tag
+          <Icon icon={TagIcon} size="sm" /> Filtra per tag
         </p>
         <div className="flex gap-1.5" role="radiogroup" aria-label="Modalità filtro tag">
           <button
@@ -61,7 +62,7 @@ export function TagFilterPanel({
       </div>
       {tags.length > 8 && (
         <div className="relative mb-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Icon icon={Search} size="sm" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Filtra tag..."
@@ -87,7 +88,7 @@ export function TagFilterPanel({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
           >
             {expanded ? "Mostra meno" : `Mostra tutti (${matchingTags.length})`}
           </button>

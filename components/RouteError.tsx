@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { TriangleAlert } from "lucide-react";
 import { Button, buttonClasses } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { Icon } from "@/components/ui/Icon";
 
 export function RouteError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
-    <div className="p-4">
-      <EmptyState
-        title="Qualcosa è andato storto"
-        description={`Riprova, oppure torna alle ricette.${error.digest ? ` Codice: ${error.digest}` : ""}`}
-        action={
-          <div className="flex flex-wrap justify-center gap-2">
+    <div className="page-shell">
+      <div className="border-t border-border py-12 sm:py-16">
+        <Icon icon={TriangleAlert} size="xl" className="mb-4 text-muted-foreground" />
+        <h1 className="page-title">Qualcosa è andato storto</h1>
+        <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">{`Riprova, oppure torna alle ricette.${error.digest ? ` Codice: ${error.digest}` : ""}`}</p>
+        <div className="mt-6">
+          <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => retry()}>
               Riprova
             </Button>
@@ -19,8 +21,8 @@ export function RouteError({ error, retry }: { error: Error & { digest?: string 
               Torna alle ricette
             </Link>
           </div>
-        }
-      />
+        </div>
+      </div>
     </div>
   );
 }

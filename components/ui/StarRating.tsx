@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 export function StarRating({
   value,
@@ -16,11 +17,11 @@ export function StarRating({
           onClick={() => onChange(n)}
           aria-label={`${n} stelle`}
           aria-pressed={n === value}
-          className={`flex h-10 w-10 items-center justify-center rounded-full transition-[color,transform] duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95 ${
+          className={`flex h-10 w-10 items-center justify-center rounded-md transition-[color,transform] duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-95 ${
             n <= (value ?? 0) ? "text-primary" : "text-muted-foreground"
           }`}
         >
-          <Star className="h-5 w-5" fill={n <= (value ?? 0) ? "currentColor" : "none"} aria-hidden="true" />
+          <Icon icon={Star} size="md" className={n <= (value ?? 0) ? "fill-current" : "fill-none"} />
         </button>
       ))}
     </div>

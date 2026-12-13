@@ -1,6 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChefHat, Printer, Pencil, Clock, ExternalLink, Star, Video } from "lucide-react";
+import {
+  Activity,
+  ArrowLeft,
+  CalendarDays,
+  CookingPot,
+  ExternalLink,
+  ListOrdered,
+  Pencil,
+  Printer,
+  ShoppingBasket,
+  Star,
+  Timer,
+  Video,
+} from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { Mestolo, Pentola } from "@/components/icons";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ServingsAdjuster } from "@/components/ServingsAdjuster";
@@ -54,37 +69,63 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
     (f): f is string => f != null,
   );
 
-  return (
-    <div className="page-shell">
-      <Link href="/" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Torna alle ricette
-      </Link>
-      {photos.length > 0 ? (
-        <div className="relative mb-6 h-72 w-full overflow-hidden rounded-xl shadow-md sm:h-96">
-          <RecipePhotoCarousel photos={photos} title={recipe.title} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 sm:p-6">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{recipe.title}</h1>
-          </div>
-        </div>
-      ) : (
-        <h1 className="page-title mb-5">{recipe.title}</h1>
-      )}
+  const totalMinutes =
+    recipe.prepTimeMinutes != null && recipe.cookTimeMinutes != null
+      ? recipe.prepTimeMinutes + recipe.cookTimeMinutes
+      : null;
+  const lastCooked = recipe.cookLogs[0]?.cookedAt;
+  const actionClasses = buttonClasses("secondary", "md");
 
-      <div className="flex flex-wrap items-center gap-2">
+  return (
+    <div className="page-shell overflow-x-clip">
+      <Link href="/" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <Icon icon={ArrowLeft} size="sm" /> Torna alle ricette
+      </Link>
+      {photos.length > 0 && (
+        // full-bleed on phones (4/3); on desktop wider than the text column, centred (21/9).
+        // The page-shell's overflow-x-clip swallows the scrollbar-width overshoot of w-screen.
+        <div className="relative left-1/2 mb-4 aspect-[4/3] w-screen -translate-x-1/2 overflow-hidden border-y border-border sm:mb-0 sm:aspect-[21/9] sm:w-[min(100vw-2rem,64rem)] sm:border-x">
+          <RecipePhotoCarousel photos={photos} title={recipe.title} />
+        </div>
+      )}
+      {/* desktop: the solid band overlaps the photo's bottom edge, the text never sits on the photo */}
+      <div className={`relative bg-background ${photos.length > 0 ? "sm:-mt-12 sm:w-fit sm:max-w-full sm:pr-8 sm:pt-6" : ""}`}>
+        <h1 className="text-hero break-words">{recipe.title}</h1>
+      </div>
+
+      <p className="data mt-4 flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
+        {recipe.prepTimeMinutes != null && (
+          <span className="inline-flex items-center gap-1"><Icon icon={Timer} size="sm" /> Prep {recipe.prepTimeMinutes} min</span>
+        )}
+        {recipe.cookTimeMinutes != null && (
+          <span className="inline-flex items-center gap-1"><Icon icon={Timer} size="sm" /> Cottura {recipe.cookTimeMinutes} min</span>
+        )}
+        {totalMinutes != null && (
+          <span className="inline-flex items-center gap-1 text-foreground"><Icon icon={Timer} size="sm" /> Totale {totalMinutes} min</span>
+        )}
+        <span className="inline-flex items-center gap-1"><Icon icon={Mestolo} size="sm" /> {recipe.servingsBase} porzioni</span>
+        {lastCooked && (
+          <span className="inline-flex items-center gap-1" title={formatRelativeDate(lastCooked.toISOString())}>
+            <Icon icon={CalendarDays} size="sm" /> Ultima volta {formatDate(lastCooked.toISOString())}
+          </span>
+        )}
+      </p>
+
+      <div className="mt-6 flex flex-wrap items-center gap-2">
         <CookButton recipeId={recipe.id} />
-        <Link href={`/recipes/${recipe.id}/print`} className={buttonClasses("secondary", "md")} aria-label="Stampa">
-          <Printer className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">Stampa</span>
-        </Link>
-        <Link href={`/recipes/${recipe.id}/edit`} className={buttonClasses("secondary", "md")} aria-label="Modifica">
-          <Pencil className="h-4 w-4" aria-hidden="true" /> <span className="hidden sm:inline">Modifica</span>
-        </Link>
         <FavoriteButton recipeId={recipe.id} initialFavorite={recipe.favorites.length > 0} />
+        <Link href={`/recipes/${recipe.id}/edit`} className={actionClasses} aria-label="Modifica">
+          <Icon icon={Pencil} size="sm" /> <span className="hidden sm:inline">Modifica</span>
+        </Link>
+        <Link href={`/recipes/${recipe.id}/print`} className={actionClasses} aria-label="Stampa">
+          <Icon icon={Printer} size="sm" /> <span className="hidden sm:inline">Stampa</span>
+        </Link>
         <div className="ml-auto">
           <DeleteRecipeButton recipeId={recipe.id} title={recipe.title} />
         </div>
       </div>
 
-      {recipe.description && <p className="mt-5 leading-7 text-muted-foreground">{recipe.description}</p>}
+      {recipe.description && <p className="mt-6 leading-7 text-muted-foreground">{recipe.description}</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {recipe.tags.map((tag) => (
@@ -92,30 +133,15 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
         ))}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-        {recipe.prepTimeMinutes != null && (
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Prep: {recipe.prepTimeMinutes} min
-          </span>
-        )}
-        {recipe.cookTimeMinutes != null && (
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Cottura: {recipe.cookTimeMinutes} min
-          </span>
-        )}
-        {recipe.prepTimeMinutes != null && recipe.cookTimeMinutes != null && (
-          <span className="inline-flex items-center gap-1 font-medium text-foreground">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Totale: {recipe.prepTimeMinutes + recipe.cookTimeMinutes} min
-          </span>
-        )}
+      <div className="data mt-5 flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground">
         {stats.timesCooked > 0 && (
           <span className="inline-flex items-center gap-1">
-            <ChefHat className="h-3.5 w-3.5" aria-hidden="true" /> Cucinata {stats.timesCooked} {stats.timesCooked === 1 ? "volta" : "volte"}
+            <Icon icon={Pentola} size="sm" /> Cucinata {stats.timesCooked} {stats.timesCooked === 1 ? "volta" : "volte"}
           </span>
         )}
         {stats.avgRating != null && (
           <span className="inline-flex items-center gap-1">
-            <Star className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" /> {stats.avgRating.toFixed(1)}
+            <Icon icon={Star} size="sm" className="fill-current" /> {stats.avgRating.toFixed(1)}
           </span>
         )}
         {recipe.sourceUrl && (
@@ -123,9 +149,9 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
             href={recipe.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-primary hover:text-primary-hover"
+            className="inline-flex items-center gap-1 text-hour-mark underline-offset-2 hover:underline"
           >
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Fonte
+            <Icon icon={ExternalLink} size="sm" /> Fonte
           </a>
         )}
         {recipe.videoUrl && (
@@ -133,9 +159,9 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
             href={recipe.videoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-primary hover:text-primary-hover"
+            className="inline-flex items-center gap-1 text-hour-mark underline-offset-2 hover:underline"
           >
-            <Video className="h-3.5 w-3.5" aria-hidden="true" /> Guarda il video
+            <Icon icon={Video} size="sm" /> Guarda il video
           </a>
         )}
       </div>
@@ -151,7 +177,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
 
       {recipe.equipment.length > 0 && (
           <section className="mt-8">
-            <h2 className="section-title mb-3">Attrezzatura</h2>
+            <h2 className="section-title mb-3 flex items-center gap-2"><Icon icon={CookingPot} size="sm" /> Attrezzatura</h2>
             <div className="flex flex-wrap gap-2">
               {recipe.equipment.map((item) => (
                 <Badge key={item}>{item}</Badge>
@@ -161,7 +187,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
       )}
 
         <section className="mt-10">
-          <h2 className="section-title mb-3">Ingredienti</h2>
+          <h2 className="section-title mb-3 flex items-center gap-2"><Icon icon={ShoppingBasket} size="sm" /> Ingredienti</h2>
           <ServingsAdjuster
             recipeId={recipe.id}
             baseServings={recipe.servingsBase}
@@ -170,15 +196,16 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
         </section>
 
         <section className="mt-10">
-          <h2 className="section-title mb-3">Passaggi</h2>
-          <ol className="divide-y divide-border">
+          <h2 className="section-title mb-3 flex items-center gap-2"><Icon icon={ListOrdered} size="sm" /> Passaggi</h2>
+          <ol className="divide-y divide-border border-y border-border">
             {recipe.steps.map((step) => (
-              <li key={step.id} className="flex gap-4 py-4 text-foreground first:pt-0">
-                <span className="w-6 shrink-0 font-display text-xl font-semibold leading-7 text-primary">{step.sortOrder + 1}</span>
+              <li key={step.id} className="flex gap-4 py-5 text-foreground first:pt-0">
+                <span className="font-display w-12 shrink-0 text-5xl leading-none text-hour-mark" aria-hidden="true">{step.sortOrder + 1}</span>
                 {step.imageFilename && (
                   <StepImageThumb filename={step.imageFilename} alt={`Passaggio ${step.sortOrder + 1}`} />
                 )}
                 <span className="min-w-0 flex-1 leading-7">
+                  <span className="sr-only">Passaggio {step.sortOrder + 1}: </span>
                   {step.instruction}
                   {step.optional && (
                     <Badge variant="neutral" size="sm" className="ml-2">
@@ -186,8 +213,8 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
                     </Badge>
                   )}
                   {step.timerMinutes != null && (
-                    <span className="ml-2 inline-flex items-center gap-1 text-sm text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {step.timerMinutes} min
+                    <span className="data ml-2 inline-flex items-center gap-1 text-muted-foreground">
+                      <Icon icon={Timer} size="sm" /> {step.timerMinutes} min
                     </span>
                   )}
                 </span>
@@ -198,15 +225,15 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
 
       {recipe.nutrition && (
           <section className="mt-10">
-            <h2 className="section-title mb-3">Valori nutrizionali <span className="font-sans text-sm font-normal text-muted-foreground">per porzione</span></h2>
-            <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+            <h2 className="section-title mb-3 flex items-center gap-2"><Icon icon={Activity} size="sm" /> <span>Valori nutrizionali <span className="font-sans text-sm font-normal text-muted-foreground">per porzione</span></span></h2>
+            <dl className="grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2">
               {NUTRITION_FIELDS.map(({ key, label, unit }) => {
                 const value = recipe.nutrition![key];
                 if (value == null) return null;
                 return (
-                  <div key={key} className="flex justify-between gap-2 rounded-md bg-surface-secondary px-3 py-2">
+                  <div key={key} className="flex justify-between gap-2 border-b border-border py-2">
                     <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="font-medium text-foreground">
+                    <dd className="data text-foreground">
                       {value}
                       {unit}
                     </dd>

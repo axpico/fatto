@@ -1,29 +1,43 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Scale, Tags, User, Users } from "lucide-react";
+import { Tapparella } from "@/components/icons";
+import { Icon, type IconComponent } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UnitToggle } from "@/components/UnitToggle";
 import { LogoutButton } from "@/components/LogoutButton";
 
-const groupTitle = "mb-2 px-1 text-sm font-medium text-muted-foreground";
-// one card per group, rows separated by dividers (instead of a bordered panel per row)
-const group = "divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface shadow-sm";
-const row = "flex min-h-14 items-center justify-between gap-4 px-4 py-3";
+const groupTitle = "section-title border-b-2 border-foreground pb-1";
+// plain document: rows separated by hairlines, no card around the group
+const group = "divide-y divide-border border-b border-border";
+const row = "flex min-h-14 items-center justify-between gap-4 py-3";
+
+function RowLabel({ icon, children }: { icon: IconComponent; children: React.ReactNode }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3 text-sm font-medium text-foreground">
+      <Icon icon={icon} size="md" className="text-muted-foreground" />
+      {children}
+    </span>
+  );
+}
 
 export default async function SettingsPage() {
   const user = await requireUser();
 
   return (
-    <div className="page-shell page-shell-narrow space-y-6">
+    <div className="page-shell max-w-2xl space-y-8">
       <h1 className="page-title">Impostazioni</h1>
 
       <section>
         <h2 className={groupTitle}>Account</h2>
         <div className={group}>
           <div className={row}>
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground">{user.name}</p>
-              <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <Icon icon={User} size="md" className="text-muted-foreground" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">{user.name}</p>
+                <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+              </div>
             </div>
             <LogoutButton />
           </div>
@@ -34,11 +48,11 @@ export default async function SettingsPage() {
         <h2 className={groupTitle}>Preferenze</h2>
         <div className={group}>
           <div className={row}>
-            <p className="text-sm font-medium text-foreground">Tema</p>
+            <RowLabel icon={Tapparella}>Tema</RowLabel>
             <ThemeToggle />
           </div>
           <div className={row}>
-            <p className="text-sm font-medium text-foreground">Unità di misura</p>
+            <RowLabel icon={Scale}>Unità di misura</RowLabel>
             <UnitToggle size="md" />
           </div>
         </div>
@@ -49,12 +63,12 @@ export default async function SettingsPage() {
           <h2 className={groupTitle}>Amministrazione</h2>
           <div className={group}>
             {([
-              ["/settings/tags", "Tag simili"],
-              ["/settings/users", "Utenti"],
-            ] as const).map(([href, label]) => (
+              ["/settings/tags", "Tag simili", Tags],
+              ["/settings/users", "Utenti", Users],
+            ] as const).map(([href, label, icon]) => (
               <Link key={href} href={href} className={`${row} hover:bg-surface-secondary active:bg-surface-secondary`}>
-                <span className="text-sm font-medium text-foreground">{label}</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                <RowLabel icon={icon}>{label}</RowLabel>
+                <Icon icon={ChevronRight} size="sm" className="text-muted-foreground" />
               </Link>
             ))}
           </div>

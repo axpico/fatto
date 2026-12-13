@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { Mestolo } from "@/components/icons";
 import { scaleQuantity } from "@/lib/scaling";
 import { applyUnitPreference } from "@/lib/units";
 import { useUnitPreference } from "@/lib/unitPreference";
@@ -43,10 +45,10 @@ function ServingsStepperCore({
         variant="secondary"
         size="sm"
         onClick={() => onChange(Math.max(1, servings - 1))}
-        className="h-11 w-11 px-0"
+        className="h-10 w-10 px-0"
         aria-label="Diminuisci porzioni"
       >
-        <Minus className="h-4 w-4" aria-hidden="true" />
+        <Icon icon={Minus} size="sm" />
       </Button>
       <ServingsInput servings={servings} onChange={onChange} className={`${inputClassName} ${inputClasses}`} />
       <Button
@@ -54,10 +56,10 @@ function ServingsStepperCore({
         variant="secondary"
         size="sm"
         onClick={() => onChange(servings + 1)}
-        className="h-11 w-11 px-0"
+        className="h-10 w-10 px-0"
         aria-label="Aumenta porzioni"
       >
-        <Plus className="h-4 w-4" aria-hidden="true" />
+        <Icon icon={Plus} size="sm" />
       </Button>
     </>
   );
@@ -108,16 +110,16 @@ export function ServingsAdjuster({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-secondary p-3">
+      <div className="panel flex flex-wrap items-center justify-between gap-3 !p-3">
         <div>
-          <p className="text-sm font-semibold text-foreground">Porzioni</p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground"><Icon icon={Mestolo} size="sm" /> Porzioni</p>
           <p className="text-xs text-muted-foreground">Le quantità si aggiornano automaticamente.</p>
         </div>
         <div className="flex items-center gap-2">
           <ServingsStepperCore
             servings={servings}
             onChange={setServings}
-            inputClassName="h-11 w-14 py-1 text-center font-semibold tabular-nums"
+            inputClassName="data h-10 w-14 py-1 text-center font-semibold"
           />
           {servings !== baseServings && (
             <Button
@@ -126,44 +128,40 @@ export function ServingsAdjuster({
               size="sm"
               onClick={() => setServings(baseServings)}
               aria-label={`Ripristina ${baseServings} porzioni`}
-              className="h-11 w-11 px-0"
+              className="h-10 w-10 px-0"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <Icon icon={RotateCcw} size="sm" />
             </Button>
           )}
         </div>
         <UnitToggle />
       </div>
 
-      <ul className="space-y-2" aria-label={`Ingredienti per ${servings} porzioni`}>
+      <ul className="divide-y divide-border border-y border-border" aria-label={`Ingredienti per ${servings} porzioni`}>
         {ingredients.map((ing) => {
           const scaled = scaleQuantity(ing.quantity, baseServings, servings);
           const display = scaled !== null ? applyUnitPreference(scaled, ing.unit, useMetric, ing.name) : null;
           const checked = checkedIds.has(ing.id);
           return (
             <li key={ing.id}>
-              <label className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 transition-[background-color,border-color,box-shadow] duration-200 ${
-                checked ? "border-border bg-surface-secondary/70" : "border-border bg-surface hover:border-border-strong hover:shadow-sm"
-              }`}>
+              <label className="flex cursor-pointer items-start gap-3 py-3 transition-colors hover:bg-surface-secondary">
                 <Checkbox checked={checked} onChange={() => toggleChecked(ing.id)} className="mt-0.5 h-5 w-5 shrink-0" />
                 <span className="min-w-0 flex-1">
-                  <span className={`block font-medium leading-6 ${checked ? "text-muted-foreground line-through" : "text-foreground"} ${ing.optional ? "italic" : ""}`}>
-                    {ing.name}
+                  <span className={`block font-medium leading-6 text-foreground ${ing.optional ? "italic" : ""}`}>
+                    <span className="strike" data-checked={checked}>{ing.name}</span>
                   </span>
-                  <span className="mt-1 flex flex-wrap gap-1.5">
                   {ing.optional && (
-                    <Badge variant="neutral" size="sm">
+                    <Badge variant="neutral" size="sm" className="mt-1">
                       facoltativo
                     </Badge>
                   )}
-                  </span>
                 </span>
                 {display !== null && (
                   <span
                     key={servings}
-                    className={`value-pulse shrink-0 rounded-md bg-surface-secondary px-2 py-1 text-sm font-semibold tabular-nums ${checked ? "text-muted-foreground" : "text-foreground"}`}
+                    className={`value-pulse data shrink-0 text-right leading-6 ${checked ? "text-muted-foreground" : "text-foreground"}`}
                   >
-                    {formatQuantity(display.quantity)} <span className="text-xs font-medium text-muted-foreground">{display.unit ?? ""}</span>
+                    {formatQuantity(display.quantity)} <span className="text-muted-foreground">{display.unit ?? ""}</span>
                   </span>
                 )}
               </label>

@@ -3,12 +3,12 @@ import type { HTMLAttributes } from "react";
 type Variant = "neutral" | "accent" | "solid";
 type Size = "sm" | "md";
 
-const shape = "inline-flex items-center gap-1 rounded-full font-medium";
+const shape = "inline-flex items-center gap-1 whitespace-nowrap rounded-sm font-semibold";
 
 const variants: Record<Variant, string> = {
   neutral: "border border-border bg-surface-secondary text-muted-foreground",
-  accent: "bg-accent text-primary",
-  solid: "bg-primary text-primary-foreground shadow-sm",
+  accent: "bg-hour-bg text-hour-ink",
+  solid: "bg-primary text-primary-foreground",
 };
 
 const sizes: Record<Size, string> = {
@@ -31,7 +31,7 @@ export function Badge({ variant = "neutral", size = "sm", className, ...props }:
 // Badge ma restano bottoni, non span — la logica di stato attivo resta al chiamante
 export function pillButtonClasses(active: boolean) {
   const interactive =
-    "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+    "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark";
   return active
     ? [shape, variants.solid, sizes.md, interactive].join(" ")
     : [

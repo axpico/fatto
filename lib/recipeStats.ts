@@ -11,6 +11,7 @@ export const RECIPE_SORTS = [
   { value: "top-rated", label: "Meglio valutate" },
   { value: "stale", label: "Da rifare" },
   { value: "prep-time", label: "Più veloci" },
+  { value: "alpha", label: "A–Z" },
 ] as const;
 
 export type RecipeSort = (typeof RECIPE_SORTS)[number]["value"];
@@ -29,7 +30,7 @@ export function computeCookStats(logs: { rating: number | null; cookedAt: Date }
   return { timesCooked: logs.length, avgRating, lastCookedAt };
 }
 
-type Sortable = CookStats & { prepTimeMinutes: number | null };
+type Sortable = CookStats & { prepTimeMinutes: number | null; title?: string };
 
 /** Ordine per i sort calcolati in JS; "recent" = 0, l'ordine del DB (createdAt desc) resta. */
 export function compareBySort(sort: RecipeSort, a: Sortable, b: Sortable): number {
@@ -52,6 +53,8 @@ export function compareBySort(sort: RecipeSort, a: Sortable, b: Sortable): numbe
       if (a.prepTimeMinutes === null) return b.prepTimeMinutes === null ? 0 : 1;
       if (b.prepTimeMinutes === null) return -1;
       return a.prepTimeMinutes - b.prepTimeMinutes;
+    case "alpha":
+      return (a.title ?? "").localeCompare(b.title ?? "", "it", { sensitivity: "base" });
     default:
       return 0;
   }

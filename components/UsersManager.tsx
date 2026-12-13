@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Card } from "@/components/ui/Card";
+import { KeyRound, ShieldCheck, ShieldOff, Trash2, User, UserPlus } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
@@ -110,7 +111,10 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
 
   return (
     <>
-      <Card className="p-4">
+      <section>
+        <h2 className="section-title mb-3 flex items-center gap-2 border-b-2 border-foreground pb-1">
+          <Icon icon={UserPlus} size="sm" /> Nuovo utente
+        </h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* ids/autocomplete distinct from the login form: keeps the browser from autofilling
               the admin's own credentials into the new-user fields */}
@@ -155,7 +159,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
             {creating ? "Creazione in corso..." : "Crea utente"}
           </Button>
         </form>
-      </Card>
+      </section>
 
       {users === null && (
         <div className="flex justify-center p-8">
@@ -164,12 +168,15 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
       )}
 
       {users && (
-        <div className="space-y-3">
+        <div className="divide-y divide-border border-y border-border">
           {users.map((u) => (
-            <Card key={u.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-foreground">{u.name}</p>
-                <p className="truncate text-sm text-muted-foreground">{u.email}</p>
+            <div key={u.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <Icon icon={u.isAdmin ? ShieldCheck : User} size="md" className="text-muted-foreground" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{u.name}</p>
+                  <p className="truncate text-sm text-muted-foreground">{u.email}</p>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                 {u.isAdmin && <Badge variant="accent">Admin</Badge>}
@@ -182,7 +189,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                       disabled={pendingId === u.id}
                       onClick={() => toggleAdmin(u)}
                     >
-                      {u.isAdmin ? "Rimuovi admin" : "Rendi admin"}
+                      <Icon icon={u.isAdmin ? ShieldOff : ShieldCheck} size="sm" /> {u.isAdmin ? "Rimuovi admin" : "Rendi admin"}
                     </Button>
                     <Button
                       type="button"
@@ -191,7 +198,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                       disabled={pendingId === u.id}
                       onClick={() => resetPassword(u)}
                     >
-                      Reimposta password
+                      <Icon icon={KeyRound} size="sm" /> Reimposta password
                     </Button>
                     <Button
                       type="button"
@@ -200,12 +207,12 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
                       disabled={pendingId === u.id}
                       onClick={() => deleteUser(u)}
                     >
-                      Elimina
+                      <Icon icon={Trash2} size="sm" /> Elimina
                     </Button>
                   </>
                 )}
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}
@@ -224,7 +231,7 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
       />
       <Modal ref={passwordModalRef} title="Nuova password" onCancel={() => setTemporaryPassword(null)}>
         <p className="text-sm text-muted-foreground">Comunicala all&apos;utente: non verrà più mostrata.</p>
-        <p className="mt-3 select-all rounded-md bg-surface-secondary p-3 text-center font-mono text-lg">
+        <p className="mt-3 select-all rounded-sm bg-surface-secondary p-3 text-center font-mono text-lg">
           {temporaryPassword}
         </p>
         <Button type="button" className="mt-3 w-full" onClick={copyPassword}>

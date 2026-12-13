@@ -2,6 +2,7 @@
 
 import { forwardRef, useImperativeHandle, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { buttonClasses } from "@/components/ui/Button";
 
 export type ModalHandle = { open: () => void; close: () => void };
@@ -25,7 +26,7 @@ const variantClasses: Record<Variant, string> = {
   // on phones. Desktop: inset-x-0 + mx-auto + max-w-lg centres it (inset-auto + m-0 left it at
   // its static position, i.e. hugging the content column's left edge).
   sheet: "fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-xl sm:bottom-6 sm:mx-auto sm:max-w-lg sm:rounded-xl",
-  image: "fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-2xl border-none bg-transparent p-0 shadow-none",
+  image: "fixed inset-0 m-auto h-fit w-[calc(100%-2rem)] max-w-2xl border-none bg-transparent p-0",
 };
 
 export const Modal = forwardRef<ModalHandle, Props>(
@@ -53,10 +54,10 @@ export const Modal = forwardRef<ModalHandle, Props>(
         className={
           variant === "image"
             ? buttonClasses("overlay", "icon", "absolute right-2 top-2")
-            : "-mr-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-secondary hover:text-foreground"
+            : "-mr-2 flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-surface-secondary hover:text-foreground"
         }
       >
-        <X className="h-5 w-5" aria-hidden="true" />
+        <Icon icon={X} size="md" />
       </button>
     );
 
@@ -70,7 +71,7 @@ export const Modal = forwardRef<ModalHandle, Props>(
           if (e.target === dialogRef.current) close();
         }}
         aria-labelledby={titleId}
-        className={`dialog-surface border border-border bg-surface p-5 text-foreground shadow-md backdrop:bg-scrim ${variantClasses[variant]} ${className ?? ""}`}
+        className={`dialog-surface border border-border bg-surface p-5 text-foreground backdrop:bg-scrim ${variantClasses[variant]} ${className ?? ""}`}
       >
         {variant === "image" ? (
           closeButton
@@ -78,7 +79,7 @@ export const Modal = forwardRef<ModalHandle, Props>(
           <div className="sticky -top-5 -mx-5 -mt-5 z-10 mb-3 border-b border-border bg-surface">
             {variant === "sheet" && (
               <div className="flex justify-center pt-2 sm:hidden">
-                <span className="h-1 w-10 rounded-full bg-border" aria-hidden="true" />
+                <span className="h-1 w-10 rounded-sm bg-border" aria-hidden="true" />
               </div>
             )}
             <div className="flex items-center justify-between gap-3 px-5 py-3">

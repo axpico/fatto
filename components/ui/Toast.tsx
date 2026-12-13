@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, XCircle } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 
 type ToastVariant = "success" | "error";
 type ToastAction = { label: string; onClick: () => void };
@@ -48,16 +49,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               transition={{ duration: 0.2, ease: "easeOut" }}
               role={t.variant === "error" ? "alert" : "status"}
               aria-live={t.variant === "error" ? "assertive" : "polite"}
-              className={`pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-xl border px-4 py-3 text-sm shadow-md ${
+              className={`pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
                 t.variant === "error"
                   ? "border-destructive/30 bg-surface text-destructive"
                   : "border-success/30 bg-surface text-success"
               }`}
             >
               {t.variant === "error" ? (
-                <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon icon={XCircle} size="sm" />
               ) : (
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <Icon icon={CheckCircle2} size="sm" />
               )}
               {t.message}
               {t.action && (

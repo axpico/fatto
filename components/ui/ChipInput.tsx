@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { X } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 
@@ -42,7 +43,7 @@ export function ChipInput({
               className="-my-2.5 -mr-2 flex min-h-10 min-w-10 items-center justify-center text-primary/70 hover:text-primary"
               aria-label={removeLabel ? removeLabel(item) : `Rimuovi ${item}`}
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <Icon icon={X} size="sm" />
             </button>
           </Badge>
         ))}

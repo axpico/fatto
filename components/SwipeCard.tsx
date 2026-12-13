@@ -1,11 +1,12 @@
 "use client";
 
 import { forwardRef, useImperativeHandle } from "react";
+import { Pentola } from "@/components/icons";
 import { motion, useMotionValue, useTransform, animate, type PanInfo } from "framer-motion";
-import { ChefHat, X } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { Tag, UtensilsCrossed, X, Timer } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { UploadedImage } from "@/components/UploadedImage";
-import { Overlay, NoPhoto, type RecipeCardData } from "@/components/RecipeCard";
+import { type RecipeCardData } from "@/components/RecipeCard";
 
 const COMMIT_OFFSET = 120;
 const COMMIT_VELOCITY = 500;
@@ -64,28 +65,52 @@ export const SwipeCard = forwardRef<SwipeCardHandle, {
     // sotto soglia: dragConstraints + dragElastic riportano la carta a x=0 da sole
   }
 
-  const cardBody = recipe.photoUrl ? (
+  const totalTime = (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
+  const tagNames = recipe.tags.slice(0, 3).map((t) => t.name);
+
+  // poster: full-bleed photo, solid ink band at the bottom with the display title
+  const cardBody = (
     <>
-      <UploadedImage filename={recipe.photoUrl} alt={recipe.title} className="absolute inset-0 h-full w-full object-cover" />
-      <Overlay recipe={recipe} big />
+      {recipe.photoUrl ? (
+        <UploadedImage filename={recipe.photoUrl} alt={recipe.title} className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center bg-surface-secondary text-muted-foreground">
+          <UtensilsCrossed className="h-10 w-10" aria-hidden="true" />
+        </div>
+      )}
+      <div className="absolute inset-x-0 bottom-0 bg-primary p-4 text-primary-foreground">
+        <h2 className="font-display text-4xl sm:text-5xl">{recipe.title}</h2>
+        {(totalTime > 0 || tagNames.length > 0) && (
+          <p className="data mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 opacity-80">
+            {totalTime > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Icon icon={Timer} size="sm" /> {totalTime} min
+              </span>
+            )}
+            {tagNames.length > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Icon icon={Tag} size="sm" /> {tagNames.join(" · ")}
+              </span>
+            )}
+          </p>
+        )}
+      </div>
     </>
-  ) : (
-    <NoPhoto recipe={recipe} tall big />
   );
 
   const stamps = active && (
     <>
       <motion.div
         style={{ opacity: rejectOpacity, scale: badgeScale }}
-        className="pointer-events-none absolute left-4 top-4 rounded-full bg-surface/90 p-3 text-destructive shadow-md"
+        className="pointer-events-none absolute left-4 top-4 border-2 border-destructive bg-surface p-2 text-destructive"
       >
-        <X className="h-8 w-8" aria-hidden="true" />
+        <Icon icon={X} size="xl" />
       </motion.div>
       <motion.div
         style={{ opacity: commitOpacity, scale: badgeScale }}
-        className="pointer-events-none absolute right-4 top-4 rounded-full bg-surface/90 p-3 text-success shadow-md"
+        className="pointer-events-none absolute right-4 top-4 border-2 border-success bg-surface p-2 text-success"
       >
-        <ChefHat className="h-8 w-8" aria-hidden="true" />
+        <Icon icon={Pentola} size="xl" />
       </motion.div>
     </>
   );
@@ -103,17 +128,17 @@ export const SwipeCard = forwardRef<SwipeCardHandle, {
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
     >
       {active ? (
-        <Card className="relative aspect-[3/4] h-full w-full overflow-hidden">
+        <div className="relative aspect-[3/4] h-full w-full overflow-hidden border border-border-strong bg-surface">
           {cardBody}
           {stamps}
-        </Card>
+        </div>
       ) : (
-        <Card
-          className="relative aspect-[3/4] h-full w-full overflow-hidden"
+        <div
+          className="relative aspect-[3/4] h-full w-full overflow-hidden border border-border-strong bg-surface"
           style={jitter ? { transform: `rotate(${jitter}deg)` } : undefined}
         >
           {cardBody}
-        </Card>
+        </div>
       )}
     </motion.div>
   );

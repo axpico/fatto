@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Modal, type ModalHandle } from "@/components/ui/Modal";
 import { UploadedImage } from "@/components/UploadedImage";
 import { buttonClasses } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 
 const SWIPE_THRESHOLD_PX = 50;
 
@@ -60,9 +61,9 @@ export function RecipePhotoCarousel({ photos, title }: { photos: string[]; title
       </div>
 
       {photos.length > 1 && (
-        <div className="absolute right-4 top-4 flex rounded-full bg-scrim px-1">
+        <div className="absolute right-4 top-4 flex bg-background px-1">
           {photos.map((filename, index) => (
-            // 32px hit area around an 8px dot
+            // 32px hit area around a 6px square dot
             <button
               key={filename}
               type="button"
@@ -71,7 +72,7 @@ export function RecipePhotoCarousel({ photos, title }: { photos: string[]; title
               aria-current={index === active}
               className="flex h-8 w-6 items-center justify-center"
             >
-              <span className={`h-2 w-2 rounded-full transition-colors ${index === active ? "bg-white" : "bg-white/40"}`} />
+              <span className={`h-1.5 w-1.5 transition-colors ${index === active ? "bg-foreground" : "bg-muted-foreground"}`} />
             </button>
           ))}
         </div>
@@ -94,7 +95,7 @@ export function RecipePhotoCarousel({ photos, title }: { photos: string[]; title
             if (Math.abs(delta) > SWIPE_THRESHOLD_PX) zoomStep(delta < 0 ? 1 : -1);
           }}
         >
-          <UploadedImage filename={photos[zoomed]} alt={`${title} — foto ${zoomed + 1}`} className="w-full rounded-xl object-contain" />
+          <UploadedImage filename={photos[zoomed]} alt={`${title} — foto ${zoomed + 1}`} className="w-full rounded-md object-contain" />
           {photos.length > 1 && (
             <>
               <button
@@ -103,7 +104,7 @@ export function RecipePhotoCarousel({ photos, title }: { photos: string[]; title
                 aria-label="Foto precedente"
                 className={buttonClasses("overlay", "icon", "absolute left-2 top-1/2 -translate-y-1/2")}
               >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                <Icon icon={ChevronLeft} size="md" />
               </button>
               <button
                 type="button"
@@ -111,7 +112,7 @@ export function RecipePhotoCarousel({ photos, title }: { photos: string[]; title
                 aria-label="Foto successiva"
                 className={buttonClasses("overlay", "icon", "absolute right-2 top-1/2 -translate-y-1/2")}
               >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                <Icon icon={ChevronRight} size="md" />
               </button>
             </>
           )}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, type KeyboardEvent } from "react";
+import { Icon, type IconComponent } from "@/components/ui/Icon";
 import { pillButtonClasses } from "@/components/ui/Badge";
 
-type Tab = { value: string; label: string; disabled?: boolean };
+type Tab = { value: string; label: string; icon?: IconComponent; disabled?: boolean };
 
 type Props = {
   tabs: Tab[];
@@ -48,6 +49,7 @@ export function Tabs({ tabs, value, onChange, ...rest }: Props) {
             onClick={() => !tab.disabled && onChange(tab.value)}
             className={pillButtonClasses(selected) + (tab.disabled ? " pointer-events-none opacity-50" : "")}
           >
+            {tab.icon && <Icon icon={tab.icon} size="sm" />}
             {tab.label}
           </button>
         );

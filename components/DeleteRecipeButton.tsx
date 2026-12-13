@@ -2,6 +2,8 @@
 
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogHandle } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
@@ -51,8 +53,8 @@ export function DeleteRecipeButton({ recipeId, title }: { recipeId: string; titl
 
   return (
     <>
-      <Button type="button" variant="destructive" size="sm" onClick={handleDelete}>
-        Elimina
+      <Button type="button" variant="destructive" size="md" onClick={handleDelete} aria-label="Elimina">
+        <Icon icon={Trash2} size="sm" /> <span className="hidden sm:inline">Elimina</span>
       </Button>
       <ConfirmDialog ref={dialogRef} title={`Eliminare "${title}"?`} confirmLabel="Elimina" />
     </>

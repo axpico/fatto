@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Timer } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
+import { Mestolo } from "@/components/icons";
 import { scaleQuantity } from "@/lib/scaling";
 import { applyUnitPreference } from "@/lib/units";
 import { useUnitPreference } from "@/lib/unitPreference";
@@ -47,9 +49,9 @@ export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: st
       : null;
 
   return (
-    <div className="mx-auto min-h-screen max-w-3xl bg-surface p-5 text-foreground sm:my-8 sm:rounded-xl sm:border sm:border-border sm:p-8 sm:shadow-sm print:my-0 print:max-w-none print:p-0">
+    <div className="mx-auto min-h-screen max-w-3xl bg-surface p-5 text-foreground sm:my-8 sm:border sm:border-border sm:p-8 print:my-0 print:max-w-none print:p-0">
       <Link href={`/recipes/${recipe.id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground print:hidden">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Torna alla ricetta
+        <Icon icon={ArrowLeft} size="sm" /> Torna alla ricetta
       </Link>
       <div className="mb-6 flex flex-wrap items-center gap-3 print:hidden">
         <ServingsStepper servings={servings} onChange={setServings} />
@@ -63,18 +65,18 @@ export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: st
         <UploadedImage
           filename={recipe.photoUrl}
           alt={recipe.title}
-          className="mb-4 h-56 w-full rounded-lg object-cover print:break-inside-avoid"
+          className="mb-4 h-56 w-full object-cover print:break-inside-avoid"
         />
       )}
 
-      <h1 className="font-display text-3xl font-semibold tracking-tight">{recipe.title}</h1>
+      <h1 className="page-title">{recipe.title}</h1>
       {recipe.description && <p className="mt-2 max-w-2xl leading-7 text-muted-foreground">{recipe.description}</p>}
 
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-        <span>Porzioni: {servings}</span>
-        {recipe.prepTimeMinutes != null && <span>Prep: {recipe.prepTimeMinutes} min</span>}
-        {recipe.cookTimeMinutes != null && <span>Cottura: {recipe.cookTimeMinutes} min</span>}
-        {totalMinutes != null && <span>Totale: {totalMinutes} min</span>}
+      <div className="data mt-4 flex flex-wrap gap-x-5 gap-y-2 text-muted-foreground">
+        <span className="inline-flex items-center gap-1"><Icon icon={Mestolo} size="sm" /> Porzioni {servings}</span>
+        {recipe.prepTimeMinutes != null && <span className="inline-flex items-center gap-1"><Icon icon={Timer} size="sm" /> Prep {recipe.prepTimeMinutes} min</span>}
+        {recipe.cookTimeMinutes != null && <span className="inline-flex items-center gap-1"><Icon icon={Timer} size="sm" /> Cottura {recipe.cookTimeMinutes} min</span>}
+        {totalMinutes != null && <span className="inline-flex items-center gap-1"><Icon icon={Timer} size="sm" /> Totale {totalMinutes} min</span>}
       </div>
 
       {recipe.tags.length > 0 && (
@@ -87,7 +89,7 @@ export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: st
 
       {recipe.equipment.length > 0 && (
         <section className="break-inside-avoid">
-          <h2 className="font-display text-xl font-semibold">Attrezzatura</h2>
+          <h2 className="section-title">Attrezzatura</h2>
           <div className="mt-2 flex flex-wrap gap-2">
             {recipe.equipment.map((item) => (
               <Badge key={item}>{item}</Badge>
@@ -96,39 +98,44 @@ export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: st
         </section>
       )}
 
-      <h2 className="mt-8 font-display text-xl font-semibold">Ingredienti</h2>
-      <ul className="mt-2 list-disc space-y-1 pl-5">
+      <h2 className="mt-8 section-title">Ingredienti</h2>
+      <ul className="mt-2 divide-y divide-border border-y border-border">
         {recipe.ingredients.map((ing) => {
           const scaled = scaleQuantity(ing.quantity, recipe.servingsBase, servings);
           const display = scaled != null ? applyUnitPreference(scaled, ing.unit, useMetric, ing.name) : null;
           return (
-            <li key={ing.id} className="break-inside-avoid">
+            <li key={ing.id} className="flex justify-between gap-4 py-1.5 break-inside-avoid">
+              <span>
+                {ing.name}
+                {ing.optional && " (facoltativo)"}
+              </span>
               {display != null && (
-                <strong>
-                  {formatQuantity(display.quantity)} {display.unit ?? ""}{" "}
-                </strong>
+                <span className="data shrink-0 text-right">
+                  {formatQuantity(display.quantity)} {display.unit ?? ""}
+                </span>
               )}
-              {ing.name}
-              {ing.optional && " (facoltativo)"}
             </li>
           );
         })}
       </ul>
 
-      <h2 className="mt-8 font-display text-xl font-semibold">Passaggi</h2>
-      <ol className="mt-2 list-decimal space-y-2 pl-5">
-        {recipe.steps.map((step) => (
-          <li key={step.id} className="break-inside-avoid">
-            {step.instruction}
-            {step.timerMinutes != null && ` (${step.timerMinutes} min)`}
-            {step.optional && " (facoltativo)"}
+      <h2 className="mt-8 section-title">Passaggi</h2>
+      <ol className="mt-2 space-y-3">
+        {recipe.steps.map((step, i) => (
+          <li key={step.id} className="flex gap-4 break-inside-avoid">
+            <span className="font-display w-10 shrink-0 text-4xl leading-none" aria-hidden="true">{i + 1}</span>
+            <span className="leading-7">
+              {step.instruction}
+              {step.timerMinutes != null && ` (${step.timerMinutes} min)`}
+              {step.optional && " (facoltativo)"}
+            </span>
           </li>
         ))}
       </ol>
 
       {recipe.nutrition && (
         <section className="mt-6 break-inside-avoid">
-          <h2 className="font-display text-xl font-semibold">Valori nutrizionali (per porzione)</h2>
+          <h2 className="section-title">Valori nutrizionali (per porzione)</h2>
           <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
             {NUTRITION_FIELDS.map(({ key, label, unit }) => {
               const value = recipe.nutrition![key];
@@ -136,7 +143,7 @@ export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: st
               return (
                 <div key={key} className="flex justify-between gap-2">
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-medium text-foreground">
+                  <dd className="data text-foreground">
                     {value} {unit}
                   </dd>
                 </div>

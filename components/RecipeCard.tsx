@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Clock, Star, UtensilsCrossed } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { Star, Timer } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { buttonClasses } from "@/components/ui/Button";
 import { UploadedImage } from "@/components/UploadedImage";
 import { FavoriteButton } from "@/components/FavoriteButton";
-import { formatRelativeDate } from "@/lib/formatDate";
+import { formatDate, formatRelativeDate } from "@/lib/formatDate";
 
 export type RecipeCardData = {
   id: string;
@@ -28,15 +28,12 @@ function cookStatsParts(recipe: RecipeCardData): string[] {
 }
 
 // Dot-separated list of strings, e.g. "20 min · antipasti · cucinata 3 volte" — used for both the
-// time/tags line and the cook-stats line, over a photo (light) or over the background (default).
-function DotList({ items, light }: { items: string[]; light?: boolean }) {
+// time/tags line and the cook-stats line.
+function DotList({ items }: { items: string[] }) {
   return (
     <>
       {items.map((text) => (
-        <span
-          key={text}
-          className={`before:mr-2 before:content-['\\00b7'] first:before:hidden ${light ? "before:text-white/40" : ""}`}
-        >
+        <span key={text} className="before:mr-2 before:content-['\\00b7'] first:before:hidden">
           {text}
         </span>
       ))}
@@ -55,7 +52,7 @@ function CardLink({ recipe }: { recipe: RecipeCardData }) {
     <Link
       href={`/recipes/${recipe.id}`}
       aria-label={recipe.title}
-      className="absolute inset-0 z-[1] rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      className="absolute inset-0 z-[1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-hour-mark"
     />
   );
 }
@@ -66,71 +63,57 @@ function metaLine(recipe: RecipeCardData, max = 2) {
   return { totalTime, parts };
 }
 
-// Title + meta laid over the photo, readable on any image thanks to the scrim.
+function CookStatsLine({ recipe, className }: { recipe: RecipeCardData; className?: string }) {
+  const cookParts = cookStatsParts(recipe);
+  if (cookParts.length === 0) return null;
+  return (
+    <div className={`data flex flex-wrap items-center gap-x-2 gap-y-0.5 ${className ?? ""}`}>
+      {recipe.avgRating != null && (
+        <span className="inline-flex items-center gap-1">
+          <Icon icon={Star} size="sm" className="fill-current" /> {recipe.avgRating.toFixed(1)}
+        </span>
+      )}
+      <DotList items={cookParts} />
+    </div>
+  );
+}
+
+// Title + meta on a flat hour-colored band at the foot of the photo (no scrim gradient: the band
+// itself carries the contrast).
 export function Overlay({ recipe, big = false }: { recipe: RecipeCardData; big?: boolean }) {
   const { totalTime, parts } = metaLine(recipe, big ? 3 : 1);
-  const cookParts = cookStatsParts(recipe);
   return (
-    <>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 sm:p-5">
-        <h3
-          className={`font-display font-semibold text-white drop-shadow-sm ${big ? "text-2xl sm:text-3xl" : "line-clamp-2 text-lg"}`}
-        >
-          {recipe.title}
-        </h3>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/80">
-          {totalTime > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {totalTime} min
-            </span>
-          )}
-          <DotList items={parts} light />
-        </div>
-        {cookParts.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/80">
-            {recipe.avgRating != null && (
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" /> {recipe.avgRating.toFixed(1)}
-              </span>
-            )}
-            <DotList items={cookParts} light />
-          </div>
-        )}
+    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-hour-bg p-3 text-hour-ink sm:p-4">
+      <h3
+        className={`font-display uppercase leading-[0.9] ${big ? "text-3xl sm:text-4xl" : "line-clamp-2 text-xl"}`}
+        style={{ fontStretch: "68%", fontWeight: 800 }}
+      >
+        {recipe.title}
+      </h3>
+      <div className="data flex flex-wrap items-center gap-x-2 gap-y-0.5">
+        {totalTime > 0 && <span>{totalTime} min</span>}
+        <DotList items={parts} />
       </div>
-    </>
+      <CookStatsLine recipe={recipe} />
+    </div>
   );
 }
 
 export function NoPhoto({ recipe, tall, big = false }: { recipe: RecipeCardData; tall?: boolean; big?: boolean }) {
   const { totalTime, parts } = metaLine(recipe, big ? 3 : 1);
-  const cookParts = cookStatsParts(recipe);
   return (
-    <div className={`flex ${tall ? "flex-col" : ""} h-full w-full items-center justify-center gap-3 bg-surface-secondary p-4 text-center`}>
-      <UtensilsCrossed className="h-7 w-7 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <div>
-        <h3 className={`font-display font-semibold text-foreground ${big ? "text-2xl sm:text-3xl" : "text-lg"}`}>{recipe.title}</h3>
-        {(totalTime > 0 || parts.length > 0) && (
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-            {totalTime > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {totalTime} min
-              </span>
-            )}
-            <DotList items={parts} />
-          </div>
-        )}
-        {cookParts.length > 0 && (
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-            {recipe.avgRating != null && (
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" /> {recipe.avgRating.toFixed(1)}
-              </span>
-            )}
-            <DotList items={cookParts} />
-          </div>
-        )}
+    <div className={`flex ${tall ? "flex-col" : ""} h-full w-full items-start justify-end gap-2 bg-surface-secondary p-3 sm:p-4`}>
+      <h3
+        className={`font-display uppercase leading-[0.9] text-foreground ${big ? "text-4xl sm:text-5xl" : "text-2xl"}`}
+        style={{ fontStretch: "68%", fontWeight: 800 }}
+      >
+        {recipe.title}
+      </h3>
+      <div className="data flex flex-wrap items-center gap-x-2 gap-y-0.5 text-muted-foreground">
+        {totalTime > 0 && <span>{totalTime} min</span>}
+        <DotList items={parts} />
       </div>
+      <CookStatsLine recipe={recipe} className="text-muted-foreground" />
     </div>
   );
 }
@@ -142,75 +125,46 @@ export function RecipeCard({
   recipe: RecipeCardData;
   variant?: "list" | "grid" | "featured";
 }) {
-  if (variant === "featured") {
+  // flat tile: 1px border, no radius, no shadow
+  if (variant !== "list") {
     return (
-          <Card className="relative aspect-[2/1] overflow-hidden transition-shadow duration-200 hover:shadow-md sm:aspect-[21/9]">
-            {recipe.photoUrl ? (
-              <>
-                <UploadedImage filename={recipe.photoUrl} alt={recipe.title} className="absolute inset-0 h-full w-full object-cover" />
-                <Overlay recipe={recipe} big />
-              </>
-            ) : (
-              <NoPhoto recipe={recipe} tall big />
-            )}
-            <CardLink recipe={recipe} />
-            <FavoriteButton recipeId={recipe.id} initialFavorite={recipe.favorite} className={overlayFavoriteClasses} />
-          </Card>
-    );
-  }
-
-  if (variant === "grid") {
-    return (
-          <Card className="relative aspect-[4/5] h-full overflow-hidden transition-shadow duration-200 hover:shadow-md">
-            {recipe.photoUrl ? (
-              <>
-                <UploadedImage filename={recipe.photoUrl} alt={recipe.title} className="absolute inset-0 h-full w-full object-cover" />
-                <Overlay recipe={recipe} />
-              </>
-            ) : (
-              <NoPhoto recipe={recipe} tall />
-            )}
-            <CardLink recipe={recipe} />
-            <FavoriteButton recipeId={recipe.id} initialFavorite={recipe.favorite} className={overlayFavoriteClasses} />
-          </Card>
-    );
-  }
-
-  // list — compact row
-  const { totalTime, parts } = metaLine(recipe);
-  const cookParts = cookStatsParts(recipe);
-  return (
-      <Card className="relative flex gap-4 overflow-hidden p-3 transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md">
+      <div className="relative aspect-[4/5] h-full overflow-hidden border border-border transition-[border-color] duration-200 hover:border-border-strong">
         {recipe.photoUrl ? (
-          <UploadedImage filename={recipe.photoUrl} alt={recipe.title} className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+          <>
+            <UploadedImage filename={recipe.photoUrl} alt={recipe.title} className="absolute inset-0 h-full w-full object-cover" />
+            <Overlay recipe={recipe} />
+          </>
         ) : (
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-surface-secondary text-muted-foreground">
-            <UtensilsCrossed className="h-6 w-6" aria-hidden="true" />
-          </div>
+          <NoPhoto recipe={recipe} tall />
         )}
-        <div className="min-w-0 flex-1 self-center">
-          <h3 className="truncate font-display text-lg font-semibold text-foreground">{recipe.title}</h3>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-            {totalTime > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {totalTime} min
-              </span>
-            )}
-            <DotList items={parts} />
-          </div>
-          {cookParts.length > 0 && (
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-              {recipe.avgRating != null && (
-                <span className="inline-flex items-center gap-1">
-                  <Star className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" /> {recipe.avgRating.toFixed(1)}
-                </span>
-              )}
-              <DotList items={cookParts} />
-            </div>
-          )}
-        </div>
         <CardLink recipe={recipe} />
-        <FavoriteButton recipeId={recipe.id} initialFavorite={recipe.favorite} className={buttonClasses("ghost", "icon", "relative z-10 self-center")} />
-      </Card>
+        <FavoriteButton recipeId={recipe.id} initialFavorite={recipe.favorite} className={overlayFavoriteClasses} />
+      </div>
+    );
+  }
+
+  // list — index row: square thumb, title, minutes, last cooked date
+  const totalTime = (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
+  return (
+    <div className="relative flex items-center gap-3 border-b border-border py-2 transition-colors hover:bg-surface-secondary">
+      {recipe.photoUrl ? (
+        <UploadedImage filename={recipe.photoUrl} alt="" className="h-12 w-12 shrink-0 object-cover" />
+      ) : (
+        <div className="h-12 w-12 shrink-0 bg-surface-secondary" aria-hidden="true" />
+      )}
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-base font-bold text-foreground">{recipe.title}</h3>
+        <p className="data flex gap-x-3 text-muted-foreground">
+          {totalTime > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <Icon icon={Timer} size="sm" /> {totalTime} min
+            </span>
+          )}
+          <span className="truncate">{recipe.lastCookedAt ? formatDate(recipe.lastCookedAt) : "mai cucinata"}</span>
+        </p>
+      </div>
+      <CardLink recipe={recipe} />
+      <FavoriteButton recipeId={recipe.id} initialFavorite={recipe.favorite} className={buttonClasses("ghost", "icon", "relative z-10")} />
+    </div>
   );
 }

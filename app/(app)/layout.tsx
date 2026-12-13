@@ -14,14 +14,14 @@ export default async function AppLayout({
     <ToastProvider>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
         Vai al contenuto
       </a>
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 border-b border-border bg-surface/90 px-4 py-3 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-20 border-b border-border bg-surface px-4 py-2 md:px-6">
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4">
-            <Link href="/" className="font-display text-lg font-semibold tracking-tight text-foreground">Fatto</Link>
+            <Link href="/" className="font-display text-2xl uppercase leading-none text-foreground">Fatto</Link>
             <DesktopNav />
           </div>
         </header>

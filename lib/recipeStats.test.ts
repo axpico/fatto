@@ -20,6 +20,12 @@ describe("computeCookStats", () => {
 });
 
 describe("compareBySort", () => {
+  it("sorts alpha by title, ignoring case and accents", () => {
+    const base = { timesCooked: 0, avgRating: null, lastCookedAt: null, prepTimeMinutes: null };
+    expect(compareBySort("alpha", { ...base, title: "Zuppa" }, { ...base, title: "àrancini" })).toBeGreaterThan(0);
+    expect(compareBySort("alpha", { ...base, title: "pesto" }, { ...base, title: "Pesto" })).toBe(0);
+  });
+
   it("sorts most-cooked descending", () => {
     const a = { timesCooked: 1, avgRating: null, lastCookedAt: null, prepTimeMinutes: null };
     const b = { timesCooked: 5, avgRating: null, lastCookedAt: null, prepTimeMinutes: null };

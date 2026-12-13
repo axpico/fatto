@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Merge } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { Merge, Tags } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Spinner } from "@/components/ui/Spinner";
@@ -53,7 +53,7 @@ export default function TagDuplicatesPage() {
   }
 
   return (
-    <div className="page-shell page-shell-narrow space-y-6">
+    <div className="page-shell max-w-2xl space-y-6">
       <div className="page-header">
         <div>
           <h1 className="page-title">Tag simili</h1>
@@ -68,16 +68,17 @@ export default function TagDuplicatesPage() {
       )}
 
       {pairs?.length === 0 && (
-        <EmptyState title="Nessun duplicato trovato" description="I tag sembrano già puliti." />
+        <EmptyState icon={Tags} title="Nessun duplicato trovato" description="I tag sembrano già puliti." />
       )}
 
       {pairs && pairs.length > 0 && (
-        <div className="space-y-3">
+        <div className="divide-y divide-border border-y border-border">
           {pairs.map((pair) => {
             const key = `${pair.aId}-${pair.bId}`;
             return (
-              <Card key={key} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-foreground">
+              <div key={key} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex min-w-0 items-center gap-3 text-sm text-foreground">
+                  <Icon icon={Tags} size="md" className="text-muted-foreground" />
                   <span className="font-medium">{pair.aName}</span>
                   {" ↔ "}
                   <span className="font-medium">{pair.bName}</span>
@@ -90,7 +91,7 @@ export default function TagDuplicatesPage() {
                     className="min-w-0"
                     onClick={() => merge(pair, pair.aId, pair.bId, pair.aName, pair.bName, key)}
                   >
-                    <Merge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> <span className="truncate">Tieni &quot;{pair.aName}&quot;</span>
+                    <Icon icon={Merge} size="sm" /> <span className="truncate">Tieni &quot;{pair.aName}&quot;</span>
                   </Button>
                   <Button
                     type="button"
@@ -99,10 +100,10 @@ export default function TagDuplicatesPage() {
                     className="min-w-0"
                     onClick={() => merge(pair, pair.bId, pair.aId, pair.bName, pair.aName, key)}
                   >
-                    <Merge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> <span className="truncate">Tieni &quot;{pair.bName}&quot;</span>
+                    <Icon icon={Merge} size="sm" /> <span className="truncate">Tieni &quot;{pair.bName}&quot;</span>
                   </Button>
                 </div>
-              </Card>
+              </div>
             );
           })}
         </div>

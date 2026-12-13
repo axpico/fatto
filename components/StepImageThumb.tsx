@@ -21,12 +21,12 @@ export function StepImageThumb({
         type="button"
         onClick={() => modalRef.current?.open()}
         aria-label={`Ingrandisci foto: ${alt}`}
-        className="shrink-0 snap-start overflow-hidden rounded-lg shadow-sm"
+        className="shrink-0 snap-start overflow-hidden rounded-md border border-border"
       >
         <UploadedImage filename={filename} alt={alt} className={`${className} object-cover`} />
       </button>
       <Modal ref={modalRef} variant="image">
-        <UploadedImage filename={filename} alt={alt} className="w-full rounded-xl object-contain" />
+        <UploadedImage filename={filename} alt={alt} className="w-full rounded-md object-contain" />
       </Modal>
     </>
   );

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Dices } from "lucide-react";
+import { Dices, Shuffle } from "lucide-react";
+import { Pentola } from "@/components/icons";
+import { Icon } from "@/components/ui/Icon";
 import { Overlay, type RecipeCardData } from "@/components/RecipeCard";
 import { UploadedImage } from "@/components/UploadedImage";
 import { FavoriteButton } from "@/components/FavoriteButton";
@@ -14,23 +15,11 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { loadJson } from "@/lib/clientFetch";
 
-// ssr:false must be called from a client component — this file is one.
-const CookedCelebration = dynamic(
-  () => import("@/components/motion/CookedCelebration").then((m) => m.CookedCelebration),
-  { ssr: false },
-);
+import { FattoStamp } from "@/components/motion/FattoStamp";
 
 const MAX_SEGMENTS = 8;
-const SLICE_COLORS = [
-  "var(--primary)",
-  "var(--success)",
-  "var(--warning)",
-  "var(--destructive)",
-  "color-mix(in oklab, var(--primary) 60%, var(--accent))",
-  "color-mix(in oklab, var(--success) 60%, var(--accent))",
-  "color-mix(in oklab, var(--warning) 60%, var(--accent))",
-  "color-mix(in oklab, var(--destructive) 60%, var(--accent))",
-];
+// flat wheel: alternating neutral slices, the hour color marks the lit one
+const SLICE_COLORS = ["var(--surface)", "var(--surface-secondary)"];
 const SIZE = 380;
 const CENTER = SIZE / 2;
 const RADIUS = 178;
@@ -116,8 +105,6 @@ export function WheelSpinner() {
     tick();
   }
 
-  const litColor = highlightIdx >= 0 ? SLICE_COLORS[highlightIdx % SLICE_COLORS.length] : "var(--primary)";
-
   return (
     <div className="page-shell page-shell-narrow space-y-6">
         <div>
@@ -132,7 +119,7 @@ export function WheelSpinner() {
           )}
 
           {pool !== null && pool.length === 0 && (
-            <EmptyState title="Nessuna ricetta" description="Aggiungi qualche ricetta prima di far girare la ruota." />
+            <EmptyState icon={Dices} title="Nessuna ricetta" description="Aggiungi qualche ricetta prima di far girare la ruota." />
           )}
 
           {pool !== null && pool.length > 0 && (
@@ -146,7 +133,7 @@ export function WheelSpinner() {
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.25 }}
-                      className="absolute inset-0 overflow-hidden rounded-xl bg-surface-secondary shadow-md ring-4 ring-border-strong/60"
+                      className="absolute inset-0 overflow-hidden border-4 border-hour-mark bg-surface-secondary"
                     >
                       {winner.photoUrl ? (
                         <UploadedImage
@@ -175,14 +162,11 @@ export function WheelSpinner() {
                       transition={{ duration: 0.25 }}
                       className="absolute inset-0"
                     >
-                      <div className="absolute inset-0 rounded-full bg-surface-secondary shadow-md ring-4 ring-border-strong/60" />
+                      <div className="absolute inset-0 rounded-full border-2 border-border-strong bg-surface-secondary" />
 
-                      <svg
-                        viewBox={`0 0 ${SIZE} ${SIZE}`}
-                        className="absolute inset-0 h-full w-full p-2 [filter:drop-shadow(0_2px_6px_rgb(0_0_0_/_0.15))]"
-                      >
+                      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 h-full w-full p-2">
                         {segments.length === 1 ? (
-                          <circle cx={CENTER} cy={CENTER} r={RADIUS} fill={SLICE_COLORS[0]} stroke="var(--surface)" strokeWidth={2} />
+                          <circle cx={CENTER} cy={CENTER} r={RADIUS} fill={SLICE_COLORS[0]} stroke="var(--border-strong)" strokeWidth={2} />
                         ) : (
                           segments.map((r, i) => {
                             const segAngle = 360 / segments.length;
@@ -191,12 +175,9 @@ export function WheelSpinner() {
                               <path
                                 key={r.id}
                                 d={slicePath(i * segAngle, (i + 1) * segAngle)}
-                                fill={SLICE_COLORS[i % SLICE_COLORS.length]}
-                                opacity={spinning ? (isLit ? 1 : 0.45) : 1}
-                                stroke={isLit ? "var(--foreground)" : "var(--surface)"}
-                                strokeWidth={isLit ? 4 : 2}
-                                className="transition-[opacity,stroke-width] duration-150"
-                                style={isLit ? { filter: "drop-shadow(0 0 6px var(--primary))" } : undefined}
+                                fill={isLit ? "var(--hour-bg)" : SLICE_COLORS[i % SLICE_COLORS.length]}
+                                stroke={isLit ? "var(--hour-mark)" : "var(--border-strong)"}
+                                strokeWidth={isLit ? 4 : 1}
                               />
                             );
                           })
@@ -212,7 +193,8 @@ export function WheelSpinner() {
                               textAnchor="middle"
                               transform={`rotate(${mid} ${CENTER} ${CENTER})`}
                               fontSize={13}
-                              className="fill-primary-foreground font-semibold"
+                              fill={i === highlightIdx ? "var(--hour-ink)" : "var(--foreground)"}
+                              className="font-display"
                             >
                               {truncate(r.title)}
                             </text>
@@ -221,23 +203,21 @@ export function WheelSpinner() {
                       </svg>
 
                       <div className="absolute left-1/2 top-1/2 z-20 h-20 w-20 -translate-x-1/2 -translate-y-1/2">
-                        {spinning && (
-                          <span
-                            key={highlightIdx}
-                            aria-hidden="true"
-                            className="value-pulse absolute inset-0 rounded-full"
-                            style={{ boxShadow: `0 0 0 8px color-mix(in oklab, ${litColor} 35%, transparent)` }}
-                          />
-                        )}
                         <button
                           type="button"
                           onClick={spin}
                           disabled={spinning}
                           aria-label="Gira la ruota"
-                          className="flex h-full w-full items-center justify-center rounded-full text-sm font-semibold text-primary-foreground shadow-[var(--glow)] transition-[transform,background-color] duration-200 active:scale-95 disabled:pointer-events-none"
-                          style={{ backgroundColor: spinning ? litColor : "var(--primary)" }}
+                          className={`flex h-full w-full items-center justify-center rounded-full border-2 border-hour-mark text-lg font-display transition-transform duration-200 active:scale-95 disabled:pointer-events-none ${spinning ? "bg-hour-bg text-hour-ink" : "bg-primary text-primary-foreground"}`}
                         >
-                          {spinning ? <Spinner className="h-6 w-6" /> : "GIRA"}
+                          {spinning ? (
+                            <Spinner className="h-6 w-6" />
+                          ) : (
+                            <span className="flex flex-col items-center leading-none">
+                              <Icon icon={Shuffle} size="sm" />
+                              <span className="mt-1">GIRA</span>
+                            </span>
+                          )}
                         </button>
                       </div>
                     </motion.div>
@@ -245,7 +225,7 @@ export function WheelSpinner() {
                 </AnimatePresence>
 
                 {celebrating && (
-                  <CookedCelebration count={80} durationMs={1200} onDone={() => setCelebrating(false)} />
+                  <FattoStamp durationMs={1200} onDone={() => setCelebrating(false)} />
                 )}
               </div>
 
@@ -257,7 +237,7 @@ export function WheelSpinner() {
                   className="flex gap-2"
                 >
                   <Button type="button" onClick={() => router.push(`/recipes/${winner.id}`)} className="flex-1">
-                    Vai alla ricetta
+                    <Icon icon={Pentola} size="md" /> Vai alla ricetta
                   </Button>
                   <Button type="button" variant="ghost" onClick={spin}>
                     Gira di nuovo

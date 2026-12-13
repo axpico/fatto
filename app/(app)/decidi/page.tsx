@@ -1,10 +1,7 @@
+import { first } from "@/lib/searchParams";
 import { SwipeDeck, type DeckFilters } from "@/components/SwipeDeck";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-function first(value: string | string[] | undefined): string {
-  return (Array.isArray(value) ? value[0] : value) ?? "";
-}
 
 function list(value: string | string[] | undefined): string[] {
   return first(value).split(",").map((v) => v.trim()).filter(Boolean);

@@ -1,6 +1,7 @@
 "use client";
 
 import { LayoutGrid, List as ListIcon } from "lucide-react";
+import { Icon } from "@/components/ui/Icon";
 import { RecipeCard, type RecipeCardData } from "@/components/RecipeCard";
 import { useLocalStorageSync } from "@/lib/useLocalStorageSync";
 import { useHiddenRecipes } from "@/lib/pendingDeletes";
@@ -13,7 +14,27 @@ export function resolveRecipeView(stored: string | null): View {
   return stored === "grid" ? "grid" : "list";
 }
 
-export function RecipeList({ recipes }: { recipes: RecipeCardData[] }) {
+// "È" and "è" file under E; digits and symbols under "#"
+function initialOf(title: string) {
+  const c = title.trim().normalize("NFD").charAt(0).toUpperCase();
+  return /[A-Z]/.test(c) ? c : "#";
+}
+
+function groupByInitial(recipes: RecipeCardData[]) {
+  const sorted = [...recipes].sort((a, b) => a.title.localeCompare(b.title, "it"));
+  const groups: { initial: string; items: RecipeCardData[] }[] = [];
+  for (const r of sorted) {
+    const initial = initialOf(r.title);
+    const last = groups[groups.length - 1];
+    if (last?.initial === initial) last.items.push(r);
+    else groups.push({ initial, items: [r] });
+  }
+  return groups;
+}
+
+// `alphabetical`: the index view files recipes A-Z under big initials. With any other sort the
+// page's order matters more than the alphabet, so the rows stay flat in that order.
+export function RecipeList({ recipes, alphabetical = true }: { recipes: RecipeCardData[]; alphabetical?: boolean }) {
   const [view, setView] = useLocalStorageSync(VIEW_STORAGE_KEY, VIEW_EVENT, resolveRecipeView, "list");
   const hidden = useHiddenRecipes();
   const visible = hidden.size ? recipes.filter((r) => !hidden.has(r.id)) : recipes;
@@ -28,28 +49,52 @@ export function RecipeList({ recipes }: { recipes: RecipeCardData[] }) {
         {([
           ["list", ListIcon, "Vista elenco"],
           ["grid", LayoutGrid, "Vista griglia"],
-        ] as const).map(([value, Icon, label]) => (
+        ] as const).map(([value, glyph, label]) => (
           <button
             key={value}
             type="button"
             aria-label={label}
             aria-pressed={view === value}
             onClick={() => select(value)}
-            className={`flex h-10 w-10 items-center justify-center rounded-md transition-colors ${
-              view === value ? "bg-accent text-primary" : "text-muted-foreground hover:bg-surface-secondary"
+            className={`flex h-10 w-10 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark ${
+              view === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-surface-secondary"
             }`}
           >
-            <Icon className="h-4 w-4" aria-hidden="true" />
+            <Icon icon={glyph} size="sm" />
           </button>
         ))}
       </div>
-      <div className={view === "grid" ? "grid grid-cols-2 gap-3 sm:grid-cols-3" : "space-y-3"}>
-        {visible.map((recipe) => (
-          <div key={recipe.id}>
-            <RecipeCard recipe={recipe} variant={view} />
-          </div>
-        ))}
-      </div>
+
+      {view === "grid" ? (
+        <div className="grid grid-cols-2 gap-px sm:grid-cols-3">
+          {visible.map((recipe) => (
+            <div key={recipe.id}>
+              <RecipeCard recipe={recipe} variant="grid" />
+            </div>
+          ))}
+        </div>
+      ) : alphabetical ? (
+        <div className="dim-night">
+          {groupByInitial(visible).map((g) => (
+            <section key={g.initial} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-2 border-t-2 border-foreground pt-1">
+              <h3 className="font-display text-5xl uppercase leading-none text-foreground" style={{ fontStretch: "68%", fontWeight: 800 }}>
+                {g.initial}
+              </h3>
+              <div>
+                {g.items.map((recipe) => (
+                  <RecipeCard key={recipe.id} recipe={recipe} variant="list" />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="dim-night border-t-2 border-foreground">
+          {visible.map((recipe) => (
+            <RecipeCard key={recipe.id} recipe={recipe} variant="list" />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
