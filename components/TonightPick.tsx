@@ -209,12 +209,13 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
 
         {current.photoUrl && (
           // flush to the viewport's right edge, cut off by it: no page padding on this side
-          <div className={`ml-12 h-56 md:ml-0 md:h-auto ${slat}`} onAnimationEnd={phase === "out" ? finishSwap : undefined}>
+          <div className={`relative ml-12 h-56 md:ml-0 md:h-auto ${slat}`} onAnimationEnd={phase === "out" ? finishSwap : undefined}>
             <UploadedImage
               key={current.id}
               filename={current.photoUrl}
               alt={current.title}
-              className="h-full w-full object-cover"
+              // absolute on desktop: the text column sets the row height, a tall photo is cropped to it
+              className="h-full w-full object-cover md:absolute md:inset-0"
             />
           </div>
         )}
