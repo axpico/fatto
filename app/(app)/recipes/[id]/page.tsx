@@ -15,6 +15,7 @@ import {
   Video,
 } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
+import { heroTitleSize } from "@/lib/heroTitle";
 import { Mestolo, Pentola } from "@/components/icons";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -89,8 +90,8 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
         </div>
       )}
       {/* desktop: the solid band overlaps the photo's bottom edge, the text never sits on the photo */}
-      <div className={`relative bg-background ${photos.length > 0 ? "sm:-mt-12 sm:w-fit sm:max-w-full sm:pr-8 sm:pt-6" : ""}`}>
-        <h1 className="text-hero break-words">{recipe.title}</h1>
+      <div className={`relative bg-background ${photos.length > 0 ? "sm:-mt-12 sm:pr-8 sm:pt-6" : ""}`}>
+        <h1 className="text-hero [container-type:inline-size]"><span className="block" style={{ fontSize: heroTitleSize(recipe.title) }}>{recipe.title}</span></h1>
       </div>
 
       <p className="data mt-4 flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">

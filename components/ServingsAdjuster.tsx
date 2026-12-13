@@ -50,7 +50,7 @@ function ServingsStepperCore({
       >
         <Icon icon={Minus} size="sm" />
       </Button>
-      <ServingsInput servings={servings} onChange={onChange} className={`${inputClassName} ${inputClasses}`} />
+      <ServingsInput servings={servings} onChange={onChange} className={`${inputClassName} ${inputClasses} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`} />
       <Button
         type="button"
         variant="secondary"

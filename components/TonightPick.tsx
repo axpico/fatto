@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Shuffle, SlidersHorizontal, Tag, X, Timer } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
+import { heroTitleSize } from "@/lib/heroTitle";
 import { Pentola, Tapparella } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -124,7 +125,7 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
             <span className="slot-notte">Stasera</span>
           </h1>
           <p className="mt-4 text-lg font-semibold">Hai scartato tutto. Niente altro da proporre.</p>
-          <Link href="/decidi" className={buttonClasses("secondary", "lg", "mt-5")}>
+          <Link href="/decidi" className={buttonClasses("hourOutline", "lg", "mt-5")}>
             Scegli con filtri
           </Link>
         </div>
@@ -136,12 +137,10 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
   const tags = current.tags.slice(0, 3).map((t) => t.name);
   // the 3 swapped blocks share one wrapper class; the first animationend swaps the recipe
   const slat = phase === "out" ? "slat-out" : phase === "in" ? "slat-in" : "";
-  // size from the longest word so a word never splits: condensed caps run ~0.56em per glyph
-  const longestWord = Math.max(...current.title.split(/\s+/).map((w) => w.length), 4);
 
   return (
     <section className="hour-block overflow-hidden" aria-labelledby="stasera-title">
-      <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,36%)]">
+      <div className={current.photoUrl ? "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,36%)]" : ""}>
         <div className="px-4 py-8 sm:px-6 sm:py-10 md:py-14 md:pl-[max(1.5rem,calc((100vw-48rem)/2))]">
           <Icon icon={Tapparella} size="lg" className="mb-2 text-hour-ink" />
           {/* sized to the column, not the viewport: 7 condensed caps must fit beside the photo */}
@@ -156,8 +155,8 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
           <h2 className="mt-3 [container-type:inline-size]">
             <Link
               href={`/recipes/${current.id}`}
-              className="text-hero block text-hour-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
-              style={{ fontSize: `min(7.5rem, calc(100cqi / ${(longestWord * 0.56).toFixed(2)}))` }}
+              className="text-hero block text-hour-ink transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
+              style={{ fontSize: heroTitleSize(current.title, 7.5) }}
             >
               {current.title}
             </Link>
@@ -172,22 +171,22 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
               <Icon icon={CalendarDays} size="sm" /> {lastCookedLabel(current.daysSinceCooked)}
             </span>
             {tags.length > 0 && (
-              <span className="inline-flex items-center gap-1.5">
-                <Icon icon={Tag} size="sm" /> {tags.join(" · ")}
+              <span className="inline-flex min-w-0 items-start gap-1.5 [overflow-wrap:anywhere]">
+                <Icon icon={Tag} size="sm" /> <span className="min-w-0">{tags.join(" · ")}</span>
               </span>
             )}
           </p>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
-            <Link href={`/recipes/${current.id}/cook`} className={buttonClasses("primary", "lg", "w-full sm:w-auto")}>
+            <Link href={`/recipes/${current.id}/cook`} className={buttonClasses("hour", "lg", "w-full sm:w-auto")}>
               <Icon icon={Pentola} size="md" /> Cuciniamo
             </Link>
             <button
               type="button"
               onClick={() => next(current)}
               disabled={available.length < 2}
-              className={buttonClasses("secondary", "lg")}
+              className={buttonClasses("hourOutline", "lg")}
             >
               <Icon icon={Shuffle} size="sm" /> Un&apos;altra
             </button>
@@ -195,7 +194,7 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
               type="button"
               onClick={() => reject(current)}
               disabled={pending}
-              className={buttonClasses("secondary", "lg")}
+              className={buttonClasses("hourOutline", "lg")}
             >
               <Icon icon={X} size="sm" /> Non stasera
             </button>

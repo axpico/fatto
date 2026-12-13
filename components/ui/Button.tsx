@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "destructive" | "ghost" | "overlay";
+type Variant = "primary" | "secondary" | "destructive" | "ghost" | "overlay" | "hour" | "hourOutline";
 type Size = "sm" | "md" | "lg" | "icon";
 
 // Shared with hand-rolled buttons (e.g. CookingModeViewer's large touch-friendly CTAs) that don't
@@ -18,6 +18,9 @@ const variants: Record<Variant, string> = {
   ghost: "shadow-none text-muted-foreground hover:bg-surface-secondary hover:text-foreground",
   /** controls sitting on a photo */
   overlay: "shadow-none bg-scrim text-white backdrop-blur-sm hover:brightness-125",
+  /** controls sitting on the hour block: its own ink, so they read the same in light and dark */
+  hour: "bg-hour-ink text-hour-bg hover:opacity-90",
+  hourOutline: "shadow-none border-2 border-hour-ink text-hour-ink hover:bg-hour-ink/10",
 };
 
 const sizes: Record<Size, string> = {

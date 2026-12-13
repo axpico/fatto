@@ -59,7 +59,7 @@ export function SortFilterBar({
       </div>
 
       {/* tablet/desktop: pill row */}
-      <div className="hidden gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex">
+      <div className="hidden flex-wrap gap-2 sm:flex">
         {sorts.map((s) => (
           <Link
             key={s.value}

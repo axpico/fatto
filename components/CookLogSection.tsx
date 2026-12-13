@@ -178,7 +178,8 @@ function CookLogItem({
   return (
     <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3 sm:grid-cols-[9rem_1fr]">
       <div className="data pt-1 text-muted-foreground">
-        <span className="block text-foreground">{mealOfDay(new Date(log.cookedAt))} · {formatDate(log.cookedAt)}</span>
+        <span className="block text-foreground">{mealOfDay(new Date(log.cookedAt))}</span>
+        <span className="block">{formatDate(log.cookedAt)}</span>
         <span className="block truncate">{log.user.name}</span>
       </div>
       <div className="min-w-0">
