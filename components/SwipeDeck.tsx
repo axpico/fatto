@@ -332,7 +332,7 @@ export function SwipeDeck({ initialFilters }: { initialFilters: DeckFilters }) {
   return (
     <div className="page-shell page-shell-narrow space-y-6">
       {toolbar}
-      <div className="relative mx-auto aspect-[3/4] w-full max-w-sm">
+      <div className="relative mx-auto aspect-[3/4] w-full max-w-[max(12rem,min(24rem,calc((100dvh-16rem)*0.75)))]">
         {afterNext && <SwipeCard key={afterNext.id} recipe={afterNext} active={false} stackIndex={2} onExited={() => {}} />}
         {next && <SwipeCard key={next.id} recipe={next} active={false} stackIndex={1} onExited={() => {}} />}
         {current && (

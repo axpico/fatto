@@ -156,7 +156,7 @@ export function RecipeCard({
         <h3 className="truncate text-base font-bold text-foreground">{recipe.title}</h3>
         <p className="data flex gap-x-3 text-muted-foreground">
           {totalTime > 0 && (
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
               <Icon icon={Timer} size="sm" /> {totalTime} min
             </span>
           )}

@@ -79,7 +79,7 @@ export const SwipeCard = forwardRef<SwipeCardHandle, {
         </div>
       )}
       <div className="absolute inset-x-0 bottom-0 bg-primary p-4 text-primary-foreground">
-        <h2 className="font-display text-4xl sm:text-5xl">{recipe.title}</h2>
+        <h2 className="line-clamp-3 font-display text-4xl break-words sm:text-5xl">{recipe.title}</h2>
         {(totalTime > 0 || tagNames.length > 0) && (
           <p className="data mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 opacity-80">
             {totalTime > 0 && (

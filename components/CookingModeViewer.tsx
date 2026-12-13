@@ -358,7 +358,7 @@ export function CookingModeViewer({
         />
       ) : (
         <div
-          className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto px-6 py-6"
+          className="relative z-10 flex flex-1 flex-col items-center justify-center-safe gap-6 overflow-y-auto px-6 py-6"
           style={
             dragX !== 0
               ? { transform: `translateX(${dragX * 0.4}px)` }
@@ -416,16 +416,16 @@ export function CookingModeViewer({
       </AnimatePresence>
 
       {!isDone && (
-        <div className="relative z-10 grid grid-cols-2 gap-3 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="relative z-10 grid grid-cols-2 gap-3 p-4 [@media(max-height:500px)]:pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={prev}
             disabled={index === 0}
-            className={buttonClasses("secondary", "lg", "min-h-20 text-2xl")}
+            className={buttonClasses("secondary", "lg", "min-h-20 text-2xl [@media(max-height:500px)]:min-h-12 [@media(max-height:500px)]:text-lg")}
           >
             <Icon icon={ArrowLeft} size="lg" /> Indietro
           </button>
-          <button type="button" onClick={next} className={buttonClasses("primary", "lg", "min-h-20 text-2xl")}>
+          <button type="button" onClick={next} className={buttonClasses("primary", "lg", "min-h-20 text-2xl [@media(max-height:500px)]:min-h-12 [@media(max-height:500px)]:text-lg")}>
             Avanti <Icon icon={ArrowRight} size="lg" />
           </button>
         </div>
