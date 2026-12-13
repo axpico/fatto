@@ -33,7 +33,7 @@ function DotList({ items }: { items: string[] }) {
   return (
     <>
       {items.map((text) => (
-        <span key={text} className="before:mr-2 before:content-['\\00b7'] first:before:hidden">
+        <span key={text} className="before:mr-2 before:content-['·'] first:before:hidden">
           {text}
         </span>
       ))}
