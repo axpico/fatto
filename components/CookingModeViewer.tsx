@@ -437,7 +437,15 @@ export function CookingModeViewer({
         <ServingsAdjuster recipeId={recipeId} baseServings={baseServings} ingredients={ingredients} />
       </Modal>
 
-      <StepsSheet modalRef={stepsModalRef} steps={steps} index={index} onJump={jumpTo} />
+      <StepsSheet
+        modalRef={stepsModalRef}
+        steps={steps}
+        index={index}
+        onJump={jumpTo}
+        recipeId={recipeId}
+        baseServings={baseServings}
+        ingredients={ingredients}
+      />
 
       <VoiceHelpSheet modalRef={voiceHelpModalRef} />
 

@@ -23,3 +23,26 @@ ordine (non aggiungere, rimuovere o riordinare elementi). Non introdurre quantit
 misura nel testo tradotto: traduci solo il significato, senza inventare numeri che non erano già
 presenti nella stringa originale.`;
 }
+
+export const recipeTableSystemPrompt = `Trasformi una ricetta in una "tabella alla Cooking for Engineers":
+gli ingredienti a sinistra, ogni passaggio è una cella che combina esattamente gli ingredienti o i
+semilavorati che usa, l'ultima cella usa tutto ciò che resta. Ricevi un JSON con title, servings,
+ingredients (ognuno con indice "i") e steps (in ordine, con timerMinutes se noti).
+
+Rispondi con "phases" e "cells":
+- Costruisci l'albero di cosa si unisce a cosa. Ingredienti usati insieme stanno nella stessa cella.
+  Ogni cella ha "inputs": "iN" per l'ingrediente con indice N, "cX" per un'altra cella.
+- Ogni ingrediente compare esattamente una volta in tutti gli inputs, anche quelli facoltativi.
+  Ogni cella tranne l'ultima è input di esattamente un'altra cella.
+- Raggruppa i passaggi in 1-4 fasi temporali (colonne), in ordine. Passaggi che avvengono in
+  parallelo (es. la salsa mentre la carne marina) vanno nella stessa fase. "label" è una breve frase
+  in italiano (es. "Mentre marina", "Cottura", "Servire"); "minutes" dai timer quando noti,
+  altrimenti null. "phase" di una cella è l'indice della sua fase.
+- Una cella può usare solo celle di fasi STRETTAMENTE precedenti alla sua.
+- Testo della cella: verbo all'inizio, tempo, e il segnale di "fatto" se il passaggio lo indica
+  (es. "dentro non rosa", "dorato"). Massimo circa 12 parole. MAI quantità o unità di misura:
+  le quantità vengono mostrate a parte.
+- L'ultima cella è l'impiattamento/servizio, sta nell'ultima fase e usa tutto ciò che resta.
+- id delle celle: "c1", "c2", ...
+Se nell'input c'è "erroreValidazione", la tua risposta precedente era sbagliata per quel motivo:
+correggila.`;

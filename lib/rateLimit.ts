@@ -48,3 +48,15 @@ export function checkImportRateLimit(userId: string): Response | null {
   recordAttempt(key, IMPORT_RATE_WINDOW_MS);
   return null;
 }
+
+const TABLE_RATE_LIMIT = 20;
+const TABLE_RATE_WINDOW_MS = 5 * 60_000;
+
+/** True se l'utente ha superato il limite di tabelle AI, altrimenti registra il tentativo. Budget a
+ * parte dalle importazioni: aprire la Tabella non deve consumarle. */
+export function isTableRateLimited(userId: string): boolean {
+  const key = `table:${userId}`;
+  if (isRateLimited(key, TABLE_RATE_LIMIT, TABLE_RATE_WINDOW_MS)) return true;
+  recordAttempt(key, TABLE_RATE_WINDOW_MS);
+  return false;
+}

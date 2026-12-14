@@ -21,6 +21,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ServingsAdjuster } from "@/components/ServingsAdjuster";
 import { CookButton } from "@/components/CookButton";
+import { RecipeStepsView } from "@/components/RecipeStepsView";
 import { DeleteRecipeButton } from "@/components/DeleteRecipeButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { CookLogSection } from "@/components/CookLogSection";
@@ -197,31 +198,38 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
         </section>
 
         <section className="mt-10">
-          <h2 className="section-title mb-3 flex items-center gap-2"><Icon icon={ListOrdered} size="sm" /> Passaggi</h2>
-          <ol className="divide-y divide-border border-y border-border">
-            {recipe.steps.map((step) => (
-              <li key={step.id} className="flex gap-4 py-5 text-foreground first:pt-0">
-                <span className="font-display w-12 shrink-0 text-5xl leading-none text-hour-mark" aria-hidden="true">{step.sortOrder + 1}</span>
-                {step.imageFilename && (
-                  <StepImageThumb filename={step.imageFilename} alt={`Passaggio ${step.sortOrder + 1}`} />
-                )}
-                <span className="min-w-0 flex-1 leading-7">
-                  <span className="sr-only">Passaggio {step.sortOrder + 1}: </span>
-                  {step.instruction}
-                  {step.optional && (
-                    <Badge variant="neutral" size="sm" className="ml-2">
-                      facoltativo
-                    </Badge>
-                  )}
-                  {step.timerMinutes != null && (
-                    <span className="data ml-2 inline-flex items-center gap-1 text-muted-foreground">
-                      <Icon icon={Timer} size="sm" /> {step.timerMinutes} min
+          <RecipeStepsView
+            heading={<h2 className="section-title flex items-center gap-2"><Icon icon={ListOrdered} size="sm" /> Passaggi</h2>}
+            recipeId={recipe.id}
+            baseServings={recipe.servingsBase}
+            ingredients={recipe.ingredients}
+            listView={
+              <ol className="divide-y divide-border border-y border-border">
+                {recipe.steps.map((step) => (
+                  <li key={step.id} className="flex gap-4 py-5 text-foreground first:pt-0">
+                    <span className="font-display w-12 shrink-0 text-5xl leading-none text-hour-mark" aria-hidden="true">{step.sortOrder + 1}</span>
+                    {step.imageFilename && (
+                      <StepImageThumb filename={step.imageFilename} alt={`Passaggio ${step.sortOrder + 1}`} />
+                    )}
+                    <span className="min-w-0 flex-1 leading-7">
+                      <span className="sr-only">Passaggio {step.sortOrder + 1}: </span>
+                      {step.instruction}
+                      {step.optional && (
+                        <Badge variant="neutral" size="sm" className="ml-2">
+                          facoltativo
+                        </Badge>
+                      )}
+                      {step.timerMinutes != null && (
+                        <span className="data ml-2 inline-flex items-center gap-1 text-muted-foreground">
+                          <Icon icon={Timer} size="sm" /> {step.timerMinutes} min
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ol>
+                  </li>
+                ))}
+              </ol>
+            }
+          />
         </section>
 
       {recipe.nutrition && (

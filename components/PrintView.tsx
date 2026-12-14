@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { UploadedImage } from "@/components/UploadedImage";
 import { NUTRITION_FIELDS } from "@/lib/nutrition";
+import { useRecipeView } from "@/lib/recipeView";
+import { RecipeTable } from "@/components/RecipeTable";
 
 type Recipe = {
   id: string;
@@ -43,6 +45,23 @@ type Recipe = {
 export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: string }) {
   const [servings, setServings] = useRecipeServings(recipe.id, recipe.servingsBase);
   const [useMetric] = useUnitPreference();
+  const [view] = useRecipeView();
+
+  const stepsList = (
+    <ol className="mt-2 space-y-3">
+      {recipe.steps.map((step, i) => (
+        <li key={step.id} className="flex gap-4 break-inside-avoid">
+          <span className="font-display w-10 shrink-0 text-4xl leading-none" aria-hidden="true">{i + 1}</span>
+          <span className="leading-7">
+            {step.instruction}
+            {step.timerMinutes != null && ` (${step.timerMinutes} min)`}
+            {step.optional && " (facoltativo)"}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+
   const totalMinutes =
     recipe.prepTimeMinutes != null && recipe.cookTimeMinutes != null
       ? recipe.prepTimeMinutes + recipe.cookTimeMinutes
@@ -50,6 +69,9 @@ export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: st
 
   return (
     <div className="mx-auto min-h-screen max-w-3xl bg-surface p-5 text-foreground sm:my-8 sm:border sm:border-border sm:p-8 print:my-0 print:max-w-none print:p-0">
+      {/* vista Tabella: stampa in orizzontale, così la tabella ha spazio per le colonne. Una regola
+          @page semplice e non una pagina con nome: è supportata da più browser */}
+      {view === "tabella" && <style>{"@media print { @page { size: A4 landscape; } }"}</style>}
       <Link href={`/recipes/${recipe.id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground print:hidden">
         <Icon icon={ArrowLeft} size="sm" /> Torna alla ricetta
       </Link>
@@ -120,18 +142,19 @@ export function PrintView({ recipe, qrDataUrl }: { recipe: Recipe; qrDataUrl: st
       </ul>
 
       <h2 className="mt-8 section-title">Passaggi</h2>
-      <ol className="mt-2 space-y-3">
-        {recipe.steps.map((step, i) => (
-          <li key={step.id} className="flex gap-4 break-inside-avoid">
-            <span className="font-display w-10 shrink-0 text-4xl leading-none" aria-hidden="true">{i + 1}</span>
-            <span className="leading-7">
-              {step.instruction}
-              {step.timerMinutes != null && ` (${step.timerMinutes} min)`}
-              {step.optional && " (facoltativo)"}
-            </span>
-          </li>
-        ))}
-      </ol>
+      {view === "tabella" ? (
+        <div className="mt-2">
+          <RecipeTable
+            recipeId={recipe.id}
+            baseServings={recipe.servingsBase}
+            ingredients={recipe.ingredients}
+            variant="print"
+            listFallback={stepsList}
+          />
+        </div>
+      ) : (
+        stepsList
+      )}
 
       {recipe.nutrition && (
         <section className="mt-6 break-inside-avoid">
