@@ -102,18 +102,18 @@ export function Overlay({ recipe, big = false }: { recipe: RecipeCardData; big?:
 export function NoPhoto({ recipe, tall, big = false }: { recipe: RecipeCardData; tall?: boolean; big?: boolean }) {
   const { totalTime, parts } = metaLine(recipe, big ? 3 : 1);
   return (
-    <div className={`flex ${tall ? "flex-col" : ""} h-full w-full items-start justify-end gap-2 bg-surface-secondary p-3 sm:p-4`}>
+    <div className={`flex ${tall ? "flex-col" : ""} h-full w-full items-start justify-end gap-2 bg-hour-bg p-3 text-hour-ink sm:p-4`}>
       <h3
-        className={`font-display uppercase leading-[0.9] text-foreground ${big ? "text-4xl sm:text-5xl" : "text-2xl"}`}
+        className={`font-display uppercase leading-[0.9] ${big ? "text-4xl sm:text-5xl" : "text-2xl"}`}
         style={{ fontStretch: "68%", fontWeight: 800 }}
       >
         {recipe.title}
       </h3>
-      <div className="data flex flex-wrap items-center gap-x-2 gap-y-0.5 text-muted-foreground">
+      <div className="data flex flex-wrap items-center gap-x-2 gap-y-0.5">
         {totalTime > 0 && <span>{totalTime} min</span>}
         <DotList items={parts} />
       </div>
-      <CookStatsLine recipe={recipe} className="text-muted-foreground" />
+      <CookStatsLine recipe={recipe} />
     </div>
   );
 }
