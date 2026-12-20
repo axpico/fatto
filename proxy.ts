@@ -49,5 +49,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|icon.svg|manifest.json|sw.js|icons).*)"],
+  // .well-known: discovery OAuth per i client MCP, pubblica e senza sessione
+  matcher: ["/((?!api|\\.well-known|_next/static|_next/image|favicon.ico|icon.svg|manifest.json|sw.js|icons).*)"],
 };

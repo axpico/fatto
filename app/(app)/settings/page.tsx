@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Scale, Tags, User, Users } from "lucide-react";
+import { Bot, ChevronRight, Scale, Tags, User, Users } from "lucide-react";
 import { Tapparella } from "@/components/icons";
 import { Icon, type IconComponent } from "@/components/ui/Icon";
 import { requireUser } from "@/lib/auth";
@@ -55,6 +55,10 @@ export default async function SettingsPage() {
             <RowLabel icon={Scale}>Unità di misura</RowLabel>
             <UnitToggle size="md" />
           </div>
+          <Link href="/settings/ai" className={`${row} hover:bg-surface-secondary active:bg-surface-secondary`}>
+            <RowLabel icon={Bot}>Connessioni AI</RowLabel>
+            <Icon icon={ChevronRight} size="sm" className="text-muted-foreground" />
+          </Link>
         </div>
       </section>
 

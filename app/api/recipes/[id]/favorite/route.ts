@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth";
+import { setFavorite } from "@/lib/services/recipes";
 import { findOrNotFound, type RouteParams } from "@/lib/apiRoute";
 
 type Params = RouteParams<{ id: string }>;
@@ -20,15 +21,7 @@ export async function PATCH(request: Request, { params }: Params) {
   const { notFound } = await findOrNotFound(() => prisma.recipe.findUnique({ where: { id } }), "Ricetta non trovata");
   if (notFound) return notFound;
 
-  if (parsed.data.favorite) {
-    await prisma.favorite.upsert({
-      where: { userId_recipeId: { userId: user.id, recipeId: id } },
-      create: { userId: user.id, recipeId: id },
-      update: {},
-    });
-  } else {
-    await prisma.favorite.deleteMany({ where: { userId: user.id, recipeId: id } });
-  }
+  await setFavorite(user.id, id, parsed.data.favorite);
 
   return Response.json({ favorite: parsed.data.favorite });
 }

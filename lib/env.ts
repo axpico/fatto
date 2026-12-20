@@ -18,6 +18,8 @@ const envSchema = z.object({
   ADMIN_PASSWORD: optionalString(),
   ADMIN_NAME: z.preprocess(emptyToUndefined, z.string().default("Admin")),
   TESSDATA_PREFIX: optionalString(),
+  // origine pubblica (https://ricette.example.com): issuer OAuth del server MCP; vuota = dedotta dalla richiesta
+  PUBLIC_URL: z.preprocess(emptyToUndefined, z.string().url().transform((u) => u.replace(/\/+$/, "")).optional()),
   COOKIE_SECURE: z
     .string()
     .default("true")

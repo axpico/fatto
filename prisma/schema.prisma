@@ -15,11 +15,14 @@ model User {
   isAdmin      Boolean  @default(false)
   createdAt    DateTime @default(now())
 
-  recipes      Recipe[]
-  cookLogs     CookLog[]
-  sessions     Session[]
-  favorites    Favorite[]
-  swipeRejects SwipeReject[]
+  recipes       Recipe[]
+  cookLogs      CookLog[]
+  sessions      Session[]
+  favorites     Favorite[]
+  swipeRejects  SwipeReject[]
+  apiTokens     ApiToken[]
+  oauthCodes    OAuthCode[]
+  refreshTokens OAuthRefreshToken[]
 }
 
 model Session {
@@ -153,5 +156,65 @@ model CookLog {
   photoFilename String?
 
   @@index([recipeId])
+  @@index([userId])
+}
+
+// Bearer tokens for the MCP endpoint: personal tokens (clientId null, no expiry, made in Settings)
+// and OAuth access tokens (clientId set, short expiry). Only the sha256 of the token is stored.
+model ApiToken {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  tokenHash  String       @unique
+  prefix     String
+  scopes     String[]
+  clientId   String?
+  client     OAuthClient? @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@index([userId])
+  @@index([clientId])
+}
+
+// OAuth clients: registered via DCR (kind "dcr") or resolved from a Client ID Metadata Document
+// URL (kind "cimd", clientId is that URL).
+model OAuthClient {
+  clientId      String              @id
+  name          String
+  redirectUris  String[]
+  kind          String
+  createdAt     DateTime            @default(now())
+  tokens        ApiToken[]
+  codes         OAuthCode[]
+  refreshTokens OAuthRefreshToken[]
+}
+
+model OAuthCode {
+  codeHash      String      @id
+  clientId      String
+  client        OAuthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  redirectUri   String
+  codeChallenge String
+  scopes        String[]
+  resource      String?
+  expiresAt     DateTime
+}
+
+model OAuthRefreshToken {
+  tokenHash String      @id
+  clientId  String
+  client    OAuthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scopes    String[]
+  resource  String?
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+
   @@index([userId])
 }
