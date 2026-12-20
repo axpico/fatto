@@ -155,7 +155,7 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
           <h2 className="mt-3 [container-type:inline-size]">
             <Link
               href={`/recipes/${current.id}`}
-              className="text-hero block text-hour-ink transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
+              className="text-hero block text-hour-ink [overflow-wrap:anywhere] transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hour-mark"
               style={{ fontSize: heroTitleSize(current.title, 7.5) }}
             >
               {current.title}

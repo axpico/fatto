@@ -9,16 +9,18 @@
   --surface-secondary: #e2e5e5;
   --surface-sunken: #d9dddd;
   --border: #c9cfcf;
-  --border-strong: #9aa3a3;
+  /* input/control outlines: >= 3:1 on surface and page (WCAG 1.4.11); --border stays a soft hairline */
+  --border-strong: #808989;
   --muted-foreground: #5a6262;
   --primary: #111315;
   --primary-hover: #2b3033;
   --primary-foreground: #f8f9f9;
   --accent: var(--hour-bg);
   --success: #1f7a4d;
-  --warning: #9a5b00;
-  --destructive: #c62828;
-  --destructive-hover: #a31f1f;
+  /* warning/destructive text sits on its own 10% tint (ErrorBanner): darkened to clear 4.5:1 there */
+  --warning: #855000;
+  --destructive: #b71c1c;
+  --destructive-hover: #961a1a;
 
   /* photo overlays (controls on images) and modal backdrops */
   --scrim: rgb(20 14 8 / 0.45);
@@ -42,7 +44,8 @@
   --hour-mark: #9a3509;
 }
 :root[data-slot="giorno"] {
-  --hour-bg: #cfe3e8;
+  /* a step deeper than paper-white sky so a no-photo tile still reads against the pale page */
+  --hour-bg: #bcd8e0;
   --hour-ink: #0b2a33;
   --hour-mark: #1d6f86;
 }
@@ -100,7 +103,7 @@
   --surface-secondary: #1e2224;
   --surface-sunken: #0a0b0c;
   --border: #2a2f32;
-  --border-strong: #454c50;
+  --border-strong: #646d71;
   --muted-foreground: #9aa3a6;
   --primary: #eef0f0;
   --primary-hover: #d3d8d9;
@@ -160,6 +163,15 @@ html:not([data-slot]) .hour-block {
 }
 html[data-slot="notte"] .hour-block {
   border-top: 2px solid var(--hour-mark);
+}
+/* Focus rings inside the hour block use its ink: --hour-mark is tuned for the page ground and can
+   vanish on the band itself (dark sera: 1.6:1). Unlayered, so it beats the ring-hour-mark utility. */
+.hour-block :focus-visible {
+  --tw-ring-color: var(--hour-ink);
+}
+/* notte's band is near the page color: no-photo tiles get the same lamp rule (inset, no layout shift) */
+html[data-slot="notte"] .hour-tile {
+  box-shadow: inset 0 2px 0 var(--hour-mark);
 }
 
 @keyframes enter {

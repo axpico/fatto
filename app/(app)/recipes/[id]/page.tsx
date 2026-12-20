@@ -92,7 +92,7 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
       )}
       {/* desktop: the solid band overlaps the photo's bottom edge, the text never sits on the photo */}
       <div className={`relative bg-background ${photos.length > 0 ? "sm:-mt-12 sm:pr-8 sm:pt-6" : ""}`}>
-        <h1 className="text-hero [container-type:inline-size]"><span className="block" style={{ fontSize: heroTitleSize(recipe.title) }}>{recipe.title}</span></h1>
+        <h1 className="text-hero [container-type:inline-size] [overflow-wrap:anywhere]"><span className="block" style={{ fontSize: heroTitleSize(recipe.title) }}>{recipe.title}</span></h1>
       </div>
 
       <p className="data mt-4 flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">

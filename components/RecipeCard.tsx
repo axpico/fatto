@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Star, Timer } from "lucide-react";
+import { Pentola } from "@/components/icons";
 import { Icon } from "@/components/ui/Icon";
 import { buttonClasses } from "@/components/ui/Button";
 import { UploadedImage } from "@/components/UploadedImage";
@@ -33,7 +34,7 @@ function DotList({ items }: { items: string[] }) {
   return (
     <>
       {items.map((text) => (
-        <span key={text} className="before:mr-2 before:content-['·'] first:before:hidden">
+        <span key={text} className="min-w-0 max-w-full truncate before:mr-2 before:content-['·'] first:before:hidden">
           {text}
         </span>
       ))}
@@ -63,13 +64,19 @@ function metaLine(recipe: RecipeCardData, max = 2) {
   return { totalTime, parts };
 }
 
-function CookStatsLine({ recipe, className }: { recipe: RecipeCardData; className?: string }) {
+// Tiles keep meta on one line (`wrap` false) so a tall band never climbs over the favorite button;
+// the featured/wheel card has room to wrap.
+function lineClasses(wrap: boolean) {
+  return `data flex min-w-0 items-center gap-x-2 ${wrap ? "flex-wrap gap-y-0.5" : "flex-nowrap overflow-hidden whitespace-nowrap"}`;
+}
+
+function CookStatsLine({ recipe, wrap = false }: { recipe: RecipeCardData; wrap?: boolean }) {
   const cookParts = cookStatsParts(recipe);
   if (cookParts.length === 0) return null;
   return (
-    <div className={`data flex flex-wrap items-center gap-x-2 gap-y-0.5 ${className ?? ""}`}>
+    <div className={lineClasses(wrap)}>
       {recipe.avgRating != null && (
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex shrink-0 items-center gap-1">
           <Icon icon={Star} size="sm" className="fill-current" /> {recipe.avgRating.toFixed(1)}
         </span>
       )}
@@ -78,42 +85,55 @@ function CookStatsLine({ recipe, className }: { recipe: RecipeCardData; classNam
   );
 }
 
-// Title + meta on a flat hour-colored band at the foot of the photo (no scrim gradient: the band
-// itself carries the contrast).
-export function Overlay({ recipe, big = false }: { recipe: RecipeCardData; big?: boolean }) {
+function MetaLine({ recipe, big }: { recipe: RecipeCardData; big: boolean }) {
   const { totalTime, parts } = metaLine(recipe, big ? 3 : 1);
   return (
-    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-hour-bg p-3 text-hour-ink sm:p-4">
-      <h3
-        className={`font-display uppercase leading-[0.9] ${big ? "text-3xl sm:text-4xl" : "line-clamp-2 text-xl"}`}
-        style={{ fontStretch: "68%", fontWeight: 800 }}
-      >
-        {recipe.title}
-      </h3>
-      <div className="data flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        {totalTime > 0 && <span>{totalTime} min</span>}
-        <DotList items={parts} />
-      </div>
-      <CookStatsLine recipe={recipe} />
+    <div className={lineClasses(big)}>
+      {totalTime > 0 && <span className="shrink-0">{totalTime} min</span>}
+      <DotList items={parts} />
     </div>
   );
 }
 
-export function NoPhoto({ recipe, tall, big = false }: { recipe: RecipeCardData; tall?: boolean; big?: boolean }) {
-  const { totalTime, parts } = metaLine(recipe, big ? 3 : 1);
+// overflow-wrap:anywhere: one unbroken word (a pasted URL, a compound name) wraps instead of being cut
+const titleClasses = "font-display uppercase leading-[0.9] [overflow-wrap:anywhere]";
+
+// Title + meta on a flat hour-colored band at the foot of the photo (no scrim gradient: the band
+// itself carries the contrast). The hairline on top keeps the band's edge visible on a photo of
+// the same color as the band.
+export function Overlay({ recipe, big = false }: { recipe: RecipeCardData; big?: boolean }) {
   return (
-    <div className={`flex ${tall ? "flex-col" : ""} h-full w-full items-start justify-end gap-2 bg-hour-bg p-3 text-hour-ink sm:p-4`}>
+    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 border-t border-hour-ink/25 bg-hour-bg p-3 text-hour-ink sm:p-4">
       <h3
-        className={`font-display uppercase leading-[0.9] ${big ? "text-4xl sm:text-5xl" : "text-2xl"}`}
+        className={`${titleClasses} ${big ? "line-clamp-4 text-3xl sm:text-4xl" : "line-clamp-2 text-xl"}`}
         style={{ fontStretch: "68%", fontWeight: 800 }}
       >
         {recipe.title}
       </h3>
-      <div className="data flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        {totalTime > 0 && <span>{totalTime} min</span>}
-        <DotList items={parts} />
-      </div>
-      <CookStatsLine recipe={recipe} />
+      <MetaLine recipe={recipe} big={big} />
+      <CookStatsLine recipe={recipe} wrap={big} />
+    </div>
+  );
+}
+
+// The pot marks "no photo" (so it never reads as a photo that happens to match the band) and holds
+// the top row beside the favorite button, so a long title can't slide under it.
+export function NoPhoto({ recipe, tall, big = false }: { recipe: RecipeCardData; tall?: boolean; big?: boolean }) {
+  return (
+    <div className={`hour-tile flex ${tall ? "flex-col" : ""} h-full w-full min-w-0 items-start justify-end gap-2 overflow-hidden bg-hour-bg p-3 text-hour-ink sm:p-4`}>
+      {tall && (
+        <div className="mb-auto flex min-h-11 shrink-0 items-center" aria-hidden="true">
+          <Icon icon={Pentola} size="lg" className="opacity-35" />
+        </div>
+      )}
+      <h3
+        className={`${titleClasses} min-w-0 max-w-full ${big ? "line-clamp-5 text-4xl sm:text-5xl" : "line-clamp-4 text-2xl"}`}
+        style={{ fontStretch: "68%", fontWeight: 800 }}
+      >
+        {recipe.title}
+      </h3>
+      <div className="w-full min-w-0"><MetaLine recipe={recipe} big={big} /></div>
+      <div className="w-full min-w-0"><CookStatsLine recipe={recipe} wrap={big} /></div>
     </div>
   );
 }

@@ -58,19 +58,23 @@ export function SortFilterBar({
         </Link>
       </div>
 
-      {/* tablet/desktop: pill row */}
-      <div className="hidden flex-wrap gap-2 sm:flex">
-        {sorts.map((s) => (
-          <Link
-            key={s.value}
-            href={s.href}
-            aria-current={activeSort === s.value ? "true" : undefined}
-            className={pillButtonClasses(activeSort === s.value)}
-          >
-            <SortPillLabel label={s.label} icon={SORT_ICONS[s.value]} />
-          </Link>
-        ))}
-        <Link href={favoriteHref} aria-pressed={favoritesOnly} className={pillButtonClasses(favoritesOnly)}>
+      {/* tablet/desktop: one pill row. Sorts scroll sideways if they don't fit; the favorite toggle is
+          a filter, not a sort, so it sits apart after a rule and never scrolls out of view */}
+      <div className="hidden items-center gap-2 sm:flex">
+        <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {sorts.map((s) => (
+            <Link
+              key={s.value}
+              href={s.href}
+              aria-current={activeSort === s.value ? "true" : undefined}
+              className={`${pillButtonClasses(activeSort === s.value)} shrink-0 px-2.5!`}
+            >
+              <SortPillLabel label={s.label} icon={SORT_ICONS[s.value]} />
+            </Link>
+          ))}
+        </div>
+        <span className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />
+        <Link href={favoriteHref} aria-pressed={favoritesOnly} className={`${pillButtonClasses(favoritesOnly)} shrink-0 px-2.5!`}>
           <SortPillLabel label="Preferiti" icon={Star} />
         </Link>
       </div>
