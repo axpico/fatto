@@ -6,8 +6,10 @@ import { Icon } from "@/components/ui/Icon";
 import { NAV_ITEMS } from "@/lib/navItems";
 import { useNavState } from "@/lib/useNavState";
 
-export function NavBar() {
-  const { isActive, multiTapHome } = useNavState();
+// `activeHref` pins the active item instead of reading the route (the /dev/stati catalog shows each one).
+export function NavBar({ activeHref }: { activeHref?: string | null } = {}) {
+  const { isActive: isRouteActive, multiTapHome } = useNavState();
+  const isActive = (href: string) => (activeHref === undefined ? isRouteActive(href) : href === activeHref);
 
   return (
     <nav

@@ -34,8 +34,18 @@ function groupByInitial(recipes: RecipeCardData[]) {
 
 // `alphabetical`: the index view files recipes A-Z under big initials. With any other sort the
 // page's order matters more than the alphabet, so the rows stay flat in that order.
-export function RecipeList({ recipes, alphabetical = true }: { recipes: RecipeCardData[]; alphabetical?: boolean }) {
-  const [view, setView] = useLocalStorageSync(VIEW_STORAGE_KEY, VIEW_EVENT, resolveRecipeView, "list");
+// `view` pins one rendering regardless of the stored choice (the /dev/stati catalog shows both at once).
+export function RecipeList({
+  recipes,
+  alphabetical = true,
+  view: pinnedView,
+}: {
+  recipes: RecipeCardData[];
+  alphabetical?: boolean;
+  view?: View;
+}) {
+  const [storedView, setView] = useLocalStorageSync(VIEW_STORAGE_KEY, VIEW_EVENT, resolveRecipeView, "list");
+  const view = pinnedView ?? storedView;
   const hidden = useHiddenRecipes();
   const visible = hidden.size ? recipes.filter((r) => !hidden.has(r.id)) : recipes;
 
