@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { McpServer, ServerContext } from "@modelcontextprotocol/server";
+import { ResourceTemplate, type McpServer, type ServerContext } from "@modelcontextprotocol/server";
 import { prisma } from "@/lib/db";
 import { recipeInputSchema, uploadFilenameSchema, type RecipeInput } from "@/lib/recipeSchema";
 import { orderedIngredientsAndSteps } from "@/lib/recipeInclude";
@@ -9,7 +9,9 @@ import { pickNext } from "@/lib/deckScore";
 import { scaleQuantity } from "@/lib/scaling";
 import { applyUnitPreference } from "@/lib/units";
 import { checkImportRateLimit, isRateLimited, recordAttempt } from "@/lib/rateLimit";
-import { UploadError, deleteUpload } from "@/lib/uploads";
+import { UploadError, deleteUpload, fetchImageBuffer, saveUploadFromBuffer } from "@/lib/uploads";
+import { recipeTable } from "@/lib/services/recipeTable";
+import { translateRecipe } from "@/lib/ai/translateRecipe";
 import { extractRecipe } from "@/lib/ai/extractRecipe";
 import { resolveStepImages, type ExtractedRecipe, type StepWithImage } from "@/lib/ai/schema";
 import { importFromVideo, VideoImportError } from "@/lib/videoImport";
@@ -589,11 +591,202 @@ export function registerFattoTools(server: McpServer) {
       annotations: DESTRUCTIVE,
     },
     guarded("fatto:write", async (a: { keepId: string; mergeId: string }, who) => {
-      const user = await prisma.user.findUnique({ where: { id: who.userId }, select: { isAdmin: true } });
-      if (!user?.isAdmin) throw new ToolError("Solo un admin può unire i tag");
+      await requireAdmin(who.userId);
       if (a.keepId === a.mergeId) throw new ToolError("Due tag diversi, per favore");
       if (!(await mergeTags(a.keepId, a.mergeId))) throw new ToolError("Tag non trovato");
       return { merged: true };
     }),
   );
+  server.registerTool(
+    "get_recipe_table",
+    {
+      title: "Tabella ricetta",
+      description: "La ricetta come tabella (ingredienti a sinistra, passaggi che li uniscono a destra), stile Cooking for Engineers.",
+      inputSchema: z.object({ id: z.string().min(1) }),
+      annotations: READ,
+    },
+    guarded("fatto:read", async (a: { id: string }, who) => {
+      const result = await recipeTable(who.userId, a.id);
+      if (!result) throw new ToolError("Ricetta non trovata");
+      return result;
+    }),
+  );
+
+  server.registerTool(
+    "find_duplicate_tags",
+    {
+      title: "Tag doppioni",
+      description: "Solo admin: coppie di tag con nomi simili, da unire con merge_tags.",
+      inputSchema: z.object({}),
+      annotations: READ,
+    },
+    guarded("fatto:read", async (_a: Record<string, never>, who) => {
+      await requireAdmin(who.userId);
+      const pairs = await prisma.$queryRaw<{ aId: string; aName: string; bId: string; bName: string; sim: number }[]>`
+        SELECT a.id AS "aId", a.name AS "aName", b.id AS "bId", b.name AS "bName", similarity(a.name, b.name) AS sim
+        FROM "Tag" a JOIN "Tag" b ON a.id < b.id
+        WHERE similarity(a.name, b.name) > 0.35 OR lower(a.name) = lower(b.name)
+        ORDER BY sim DESC
+      `;
+      return { pairs };
+    }),
+  );
+
+  server.registerTool(
+    "translate_recipe",
+    {
+      title: "Traduci ricetta",
+      description: "Traduce titolo, descrizione, ingredienti, passaggi, attrezzatura e tag. Non salva: per salvare usa update_recipe con i testi tradotti.",
+      inputSchema: z.object({ id: z.string().min(1), targetLanguage: z.enum(["italiano", "inglese", "spagnolo", "francese", "tedesco"]) }),
+      annotations: { ...READ, openWorldHint: true },
+    },
+    guarded("fatto:read", async (a: { id: string; targetLanguage: string }, who) => {
+      const r = await loadRecipe(a.id);
+      if (checkImportRateLimit(who.userId)) throw new ToolError("Troppe richieste AI, riprova tra qualche minuto.");
+      const { result } = await translateRecipe(
+        {
+          title: r.title,
+          description: r.description,
+          ingredientNames: r.ingredients.map((i) => i.name),
+          stepInstructions: r.steps.map((s) => s.instruction),
+          equipment: r.equipment,
+          tags: r.tags.map((t) => t.name),
+        },
+        a.targetLanguage,
+      );
+      return { id: r.id, targetLanguage: a.targetLanguage, ...result };
+    }),
+  );
+
+  server.registerTool(
+    "set_recipe_photo",
+    {
+      title: "Foto ricetta",
+      description: "Scarica un'immagine da un URL pubblico e la mette come copertina (o in galleria con asCover=false).",
+      inputSchema: z.object({ id: z.string().min(1), imageUrl: z.string().url(), asCover: z.boolean().default(true) }),
+      annotations: { ...WRITE, openWorldHint: true },
+    },
+    guarded("fatto:write", async (a: { id: string; imageUrl: string; asCover: boolean }) => {
+      const existing = await loadRecipe(a.id);
+      const img = await fetchImageBuffer(a.imageUrl);
+      if (!img) throw new ToolError("Immagine non scaricabile: serve un URL pubblico che restituisca un'immagine (max 10MB).");
+      const file = new File([new Uint8Array(img.buffer)], "foto.jpg", { type: img.contentType });
+      const data = toRecipeInput(existing);
+      const recipe = await updateRecipe(existing, {
+        data,
+        photo: a.asCover ? file : null,
+        existingPhotoUrl: existing.photoUrl,
+        galleryPhotos: a.asCover ? [] : [file],
+        galleryExisting: existing.images.map((i) => i.filename),
+        stepImages: data.steps.map(() => null),
+      });
+      return { id: recipe.id, photoFilename: recipe.photoUrl, updated: true };
+    }),
+  );
+
+  server.registerTool(
+    "set_cook_log_photo",
+    {
+      title: "Foto cottura",
+      description: "Mette (da URL pubblico) o toglie (imageUrl null) la foto di una propria cottura.",
+      inputSchema: z.object({ cookLogId: z.string().min(1), imageUrl: z.string().url().nullable() }),
+      annotations: { ...WRITE, openWorldHint: true },
+    },
+    guarded("fatto:write", async (a: { cookLogId: string; imageUrl: string | null }, who) => {
+      const log = await prisma.cookLog.findUnique({ where: { id: a.cookLogId, userId: who.userId } });
+      if (!log) throw new ToolError("Cottura non trovata (puoi cambiare solo le tue)");
+      let filename: string | null = null;
+      if (a.imageUrl) {
+        const img = await fetchImageBuffer(a.imageUrl);
+        if (!img) throw new ToolError("Immagine non scaricabile: serve un URL pubblico che restituisca un'immagine (max 10MB).");
+        filename = await saveUploadFromBuffer(img.buffer, img.contentType);
+      }
+      await prisma.cookLog.update({ where: { id: log.id }, data: { photoFilename: filename } });
+      await deleteUpload(log.photoFilename);
+      return { cookLogId: log.id, photoFilename: filename };
+    }),
+  );
+
+  // ---- risorse ----
+  server.registerResource(
+    "recipe",
+    new ResourceTemplate("fatto://recipe/{id}", {
+      list: async (ctx) => {
+        requireRead(ctx);
+        const rows = await prisma.recipe.findMany({ select: { id: true, title: true }, orderBy: { title: "asc" } });
+        return { resources: rows.map((r) => ({ uri: `fatto://recipe/${r.id}`, name: r.title, mimeType: "text/markdown" })) };
+      },
+    }),
+    { title: "Ricetta", description: "Una ricetta del ricettario in markdown", mimeType: "text/markdown" },
+    async (uri, vars, ctx) => {
+      requireRead(ctx);
+      const r = await loadRecipe(String(vars.id));
+      return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: recipeMarkdown(r) }] };
+    },
+  );
+
+  // ---- prompt ----
+  server.registerPrompt(
+    "menu_settimana",
+    {
+      title: "Menu della settimana",
+      description: "Propone un menu di cene dal ricettario, con lista della spesa.",
+      argsSchema: z.object({
+        giorni: z.string().optional().describe("Quante cene (default 5)"),
+        persone: z.string().optional().describe("Per quante persone (default porzioni della ricetta)"),
+        note: z.string().optional().describe("Preferenze: veloce, vegetariano, ingredienti da finire…"),
+      }),
+    },
+    (a: { giorni?: string; persone?: string; note?: string }) => userPrompt(
+      `Prepara un menu di ${a.giorni || "5"} cene usando solo ricette del mio ricettario Fatto` +
+        `${a.persone ? `, per ${a.persone} persone` : ""}. ${a.note ? `Preferenze: ${a.note}. ` : ""}` +
+        "Usa suggest_tonight e search_recipes, varia i tipi di piatto ed evita ricette cucinate di recente (get_cook_history). " +
+        "Poi crea la lista della spesa con shopping_list per le ricette scelte.",
+    ),
+  );
+
+  server.registerPrompt(
+    "lista_spesa",
+    {
+      title: "Lista della spesa",
+      description: "Lista della spesa unita per alcune ricette.",
+      argsSchema: z.object({
+        ricette: z.string().describe("Nomi delle ricette, separati da virgola"),
+        persone: z.string().optional(),
+      }),
+    },
+    (a: { ricette: string; persone?: string }) => userPrompt(
+      `Trova nel ricettario Fatto queste ricette: ${a.ricette}. ` +
+        `Poi fai la lista della spesa con shopping_list${a.persone ? ` per ${a.persone} persone ciascuna` : ""}, ` +
+        "raggruppata per reparto del supermercato, in grammi/ml.",
+    ),
+  );
+}
+
+const userPrompt = (text: string) => ({ messages: [{ role: "user" as const, content: { type: "text" as const, text } }] });
+
+function requireRead(ctx: ServerContext) {
+  if (!caller(ctx).scopes.includes("fatto:read")) throw new ToolError("Permesso mancante: fatto:read");
+}
+
+async function requireAdmin(userId: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { isAdmin: true } });
+  if (!user?.isAdmin) throw new ToolError("Solo un admin può farlo");
+}
+
+function recipeMarkdown(r: FullRecipe) {
+  const q = (i: FullRecipe["ingredients"][number]) => [i.quantity, i.unit].filter((x) => x != null && x !== "").join(" ");
+  const times = [r.prepTimeMinutes && `preparazione ${r.prepTimeMinutes} min`, r.cookTimeMinutes && `cottura ${r.cookTimeMinutes} min`].filter(Boolean).join(", ");
+  return [
+    `# ${r.title}`,
+    r.description ?? "",
+    `Porzioni: ${r.servingsBase}${times ? ` · ${times}` : ""}`,
+    r.tags.length ? `Tag: ${r.tags.map((t) => t.name).join(", ")}` : "",
+    "## Ingredienti",
+    ...r.ingredients.map((i) => `- ${q(i) ? `${q(i)} ` : ""}${i.name}${i.optional ? " (facoltativo)" : ""}`),
+    "## Procedimento",
+    ...r.steps.map((s, n) => `${n + 1}. ${s.instruction}${s.timerMinutes ? ` (${s.timerMinutes} min)` : ""}`),
+    r.equipment.length ? `## Attrezzatura\n${r.equipment.map((e) => `- ${e}`).join("\n")}` : "",
+    r.sourceUrl ? `Fonte: ${r.sourceUrl}` : "",
+  ].filter(Boolean).join("\n\n");
 }
