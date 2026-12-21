@@ -387,7 +387,7 @@ export function CookingModeViewer({
                 </button>
               </div>
             )}
-            <p className="max-w-[30ch] text-[clamp(1.5rem,4.5vw,2.75rem)] font-semibold leading-snug">
+            <p className="max-w-[30ch] text-balance text-center text-[clamp(1.5rem,4.5vw,2.75rem)] font-semibold leading-snug">
               {step.instruction}
             </p>
 

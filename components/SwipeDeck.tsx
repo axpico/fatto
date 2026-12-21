@@ -273,7 +273,7 @@ export function SwipeDeck({ initialFilters }: { initialFilters: DeckFilters }) {
   );
 
   const toolbar = (
-    <div className="hour-block flex items-center justify-between gap-3 px-4 py-3">
+    <div className="hour-block mx-auto w-full max-w-[max(12rem,min(24rem,calc((100dvh-16rem)*0.75)))] flex items-center justify-between gap-3 px-4 py-3">
       <h1 className="page-title text-hour-ink">Decidi</h1>
       <Button type="button" variant="secondary" size="sm" onClick={openFilters}>
         <Icon icon={SlidersHorizontal} size="sm" />
@@ -332,7 +332,7 @@ export function SwipeDeck({ initialFilters }: { initialFilters: DeckFilters }) {
   return (
     <div className="page-shell page-shell-narrow space-y-6">
       {toolbar}
-      <div className="relative mx-auto aspect-[3/4] w-full max-w-[max(12rem,min(24rem,calc((100dvh-16rem)*0.75)))]">
+      <div className="relative mx-auto w-full max-w-[max(12rem,min(24rem,calc((100dvh-16rem)*0.75)))] aspect-[3/4]">
         {afterNext && <SwipeCard key={afterNext.id} recipe={afterNext} active={false} stackIndex={2} onExited={() => {}} />}
         {next && <SwipeCard key={next.id} recipe={next} active={false} stackIndex={1} onExited={() => {}} />}
         {current && (
@@ -355,7 +355,7 @@ export function SwipeDeck({ initialFilters }: { initialFilters: DeckFilters }) {
           />
         )}
       </div>
-      <div className="mx-auto grid max-w-sm grid-cols-[1fr_auto_1fr] items-stretch gap-3">
+      <div className="mx-auto w-full max-w-[max(12rem,min(24rem,calc((100dvh-16rem)*0.75)))] grid grid-cols-[1fr_auto_1fr] items-stretch gap-3">
         <Button type="button" variant="destructive" size="lg" className="h-16" onClick={() => activeCardRef.current?.commit("left")} aria-label="Scarta">
           <Icon icon={X} size="lg" />
         </Button>

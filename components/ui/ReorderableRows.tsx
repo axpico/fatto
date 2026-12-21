@@ -101,7 +101,7 @@ export function ReorderableRows<T>({
               setDragIndex(null);
             }}
             onDragEnd={() => setDragIndex(null)}
-            className={`flex flex-wrap items-start gap-x-2 gap-y-1.5 border-b border-border py-3 transition-opacity ${dragIndex === index ? "opacity-40" : ""}`}
+            className={`flex flex-wrap items-start [reading-flow:flex-visual] gap-x-2 gap-y-1.5 border-b border-border py-3 transition-opacity ${dragIndex === index ? "opacity-40" : ""}`}
           >
             <div className="order-1 flex shrink-0 items-center gap-0.5">
               {renderIndex && <span className="mr-1 min-w-9">{renderIndex(index)}</span>}
@@ -136,7 +136,7 @@ export function ReorderableRows<T>({
               type="button"
               onClick={() => remove(index)}
               aria-label={`Rimuovi ${itemLabel}`}
-              className={`${rowButtonClasses} order-4 ml-auto hover:text-destructive sm:ml-0`}
+              className={`${rowButtonClasses} order-1 ml-auto hover:text-destructive sm:order-4 sm:ml-0`}
             >
               <Icon icon={X} size="sm" />
             </button>

@@ -74,8 +74,9 @@ export function SortFilterBar({
           ))}
         </div>
         <span className="h-6 w-px shrink-0 bg-border" aria-hidden="true" />
-        <Link href={favoriteHref} aria-pressed={favoritesOnly} className={`${pillButtonClasses(favoritesOnly)} shrink-0 px-2.5!`}>
-          <SortPillLabel label="Preferiti" icon={Star} />
+        <Link href={favoriteHref} aria-pressed={favoritesOnly} className={`${pillButtonClasses(favoritesOnly)} shrink-0 px-2.5!`} title="Preferiti">
+          {/* star only: the 6 sorts then fit one row in the 720px column instead of clipping "A–Z" */}
+          <SortPillLabel label={<span className="sr-only">Preferiti</span>} icon={Star} />
         </Link>
       </div>
     </>

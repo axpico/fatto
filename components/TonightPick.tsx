@@ -117,8 +117,8 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
 
   if (!current) {
     return (
-      <section className="hour-block px-4 py-10 sm:px-6" aria-labelledby="stasera-title">
-        <div className="mx-auto max-w-3xl">
+      <section className="hour-block py-10" aria-labelledby="stasera-title">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <h1 id="stasera-title" className="text-hero text-hour-ink">
             <span className="slot-giorno">Oggi</span>
             <span className="slot-sera">Stasera</span>
@@ -141,7 +141,7 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
   return (
     <section className="hour-block overflow-hidden" aria-labelledby="stasera-title">
       <div className={current.photoUrl ? "flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,36%)]" : ""}>
-        <div className="px-4 py-8 sm:px-6 sm:py-10 md:py-14 md:pl-[max(1.5rem,calc((100vw-48rem)/2))]">
+        <div className={`px-4 py-8 sm:px-6 sm:py-10 md:py-14 md:pl-[max(1.5rem,calc((100vw-48rem)/2+1.5rem))] ${current.photoUrl ? "" : "md:pr-[max(1.5rem,calc((100vw-48rem)/2+1.5rem))]"}`}>
           <Icon icon={Tapparella} size="lg" className="mb-2 text-hour-ink" />
           {/* sized to the column, not the viewport: 7 condensed caps must fit beside the photo */}
           <div className="[container-type:inline-size]">
@@ -186,7 +186,7 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
               type="button"
               onClick={() => next(current)}
               disabled={available.length < 2}
-              className={buttonClasses("hourOutline", "lg")}
+              className={buttonClasses("hourOutline", "lg", "flex-1 sm:flex-none")}
             >
               <Icon icon={Shuffle} size="sm" /> Un&apos;altra
             </button>
@@ -194,7 +194,7 @@ export function TonightPick({ candidates, initialIndex }: { candidates: TonightC
               type="button"
               onClick={() => reject(current)}
               disabled={pending}
-              className={buttonClasses("hourOutline", "lg")}
+              className={buttonClasses("hourOutline", "lg", "flex-1 sm:flex-none")}
             >
               <Icon icon={X} size="sm" /> Non stasera
             </button>

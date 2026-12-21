@@ -298,8 +298,8 @@ export function RecipeForm({
       <TagsEquipmentSection form={form} set={set} />
       <NutritionSection value={form.nutrition} onChange={setNutrition} />
 
-      <div className="fixed inset-x-0 bottom-16 z-10 [@media(max-height:500px)]:static border-t border-border-strong bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:bottom-0">
-        <div className="mx-auto w-full max-w-3xl">
+      <div className="fixed inset-x-0 bottom-16 z-10 [@media(max-height:500px)]:static border-t border-border-strong bg-background py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:bottom-0">
+        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
           <Button type="submit" size="lg" disabled={saving} className="w-full">
             <Icon icon={Check} size="md" />
             {saving ? "Salvataggio..." : "Salva ricetta"}

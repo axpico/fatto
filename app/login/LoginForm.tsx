@@ -45,7 +45,7 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:grid lg:grid-cols-2">
       <div className="hour-block flex flex-1 items-end px-6 py-10 sm:px-10 lg:items-center">
         <h1 className="text-hero !text-hour-ink">Fatto</h1>
       </div>

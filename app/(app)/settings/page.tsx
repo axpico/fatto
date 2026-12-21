@@ -25,7 +25,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
 
   return (
-    <div className="page-shell max-w-2xl space-y-8">
+    <div className="page-shell space-y-8">
       <h1 className="page-title">Impostazioni</h1>
 
       <section>

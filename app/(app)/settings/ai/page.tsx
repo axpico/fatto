@@ -11,7 +11,7 @@ export default async function AiConnectionsPage() {
   const mcpUrl = `${originFromHeaders(await headers(), "localhost")}/api/mcp`;
 
   return (
-    <div className="page-shell max-w-2xl space-y-6">
+    <div className="page-shell space-y-6">
       <div className="page-header">
         <div>
           <h1 className="page-title">Connessioni AI</h1>

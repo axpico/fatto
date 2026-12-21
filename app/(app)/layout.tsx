@@ -19,8 +19,8 @@ export default async function AppLayout({
         Vai al contenuto
       </a>
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 border-b border-border bg-surface px-4 py-2 md:px-6">
-          <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 border-b border-border bg-surface py-2">
+          <div className="mx-auto flex w-full max-w-3xl items-center px-4 sm:px-6 justify-between gap-4">
             <Link href="/" className="font-display text-2xl uppercase leading-none text-foreground">Fatto</Link>
             <DesktopNav />
           </div>

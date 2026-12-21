@@ -53,7 +53,7 @@ export function IngredientRows({
               aria-label="Unità"
               value={row.unit ?? ""}
               onChange={(e) => update({ unit: e.target.value || null })}
-              className={`w-20 ${inputClasses}`}
+              className={`min-w-20 flex-1 sm:w-32 sm:flex-none ${inputClasses}`}
             />
           </>
         )}

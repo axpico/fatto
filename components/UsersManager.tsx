@@ -174,12 +174,14 @@ export function UsersManager({ currentUserId }: { currentUserId: string }) {
               <div className="flex min-w-0 items-center gap-3">
                 <Icon icon={u.isAdmin ? ShieldCheck : User} size="md" className="text-muted-foreground" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">{u.name}</p>
+                  <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-foreground">
+                    <span className="truncate">{u.name}</span>
+                    {u.isAdmin && <Badge variant="accent">Admin</Badge>}
+                  </p>
                   <p className="truncate text-sm text-muted-foreground">{u.email}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                {u.isAdmin && <Badge variant="accent">Admin</Badge>}
                 {u.id !== currentUserId && (
                   <>
                     <Button
