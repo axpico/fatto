@@ -133,9 +133,7 @@ function SearchPageContent() {
     (ratingMin ? 1 : 0) +
     (favoritesOnly ? 1 : 0);
 
-  // Riepilogo di tutti i filtri attivi (query esclusa: è già visibile/modificabile nel campo di
-  // ricerca) — mostrato solo su mobile a pannello chiuso: così si vede cosa è attivo senza
-  // riaprirlo, senza duplicare i chip che il pannello aperto (sempre visibile su desktop) già mostra.
+  // Riepilogo dei filtri attivi (query esclusa: è già nel campo di ricerca), mostrato a pannello chiuso.
   const activeFilters: { key: string; label: string; onRemove: () => void }[] = [
     ...selectedTagIds.map((id) => ({
       key: `tag-${id}`,
@@ -156,8 +154,8 @@ function SearchPageContent() {
     ...(favoritesOnly ? [{ key: "favorites", label: "Solo preferiti", onRemove: () => setFavoritesOnly(false) }] : []),
   ];
 
-  // aperto di default se l'utente ha già dei filtri attivi al mount, altrimenti chiuso su mobile
-  const [filtersOpen, setFiltersOpen] = useState(hasActiveFilters);
+  // chiuso di default: i chip sopra i risultati mostrano già cosa è attivo
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   function clearFilters() {
     setQuery("");
@@ -173,7 +171,7 @@ function SearchPageContent() {
   }
 
   return (
-    <div className="page-shell space-y-6">
+    <div className="page-shell space-y-5">
       <div className="page-header">
         <h1 className="page-title">Cerca</h1>
         {hasActiveFilters && (
@@ -210,8 +208,33 @@ function SearchPageContent() {
           )}
         </div>
 
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            type="button"
+            variant={filtersOpen ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+            aria-controls="search-filters-panel"
+          >
+            <Icon icon={SlidersHorizontal} size="sm" />
+            Filtri
+            {activeFilterCount > 0 && (
+              <Badge variant="accent" size="sm">
+                {activeFilterCount}
+              </Badge>
+            )}
+            <Icon icon={filtersOpen ? ChevronUp : ChevronDown} size="sm" />
+          </Button>
+          <div className="flex items-center gap-3">
+            {status === "loading" && loadedOnce && <Spinner className="h-4 w-4" />}
+            {loadedOnce && <span aria-live="polite" className="data whitespace-nowrap text-muted-foreground">{results.length} {results.length === 1 ? "ricetta" : "ricette"}</span>}
+            <SortSelect value={sort} onChange={setExplicitSort} />
+          </div>
+        </div>
+
         {activeFilters.length > 0 && !filtersOpen && (
-          <div className="flex flex-wrap gap-2 sm:hidden">
+          <div className="flex flex-wrap gap-2">
             {activeFilters.map((f) => (
               <Badge key={f.key} variant="accent" size="md">
                 {f.label}
@@ -227,69 +250,37 @@ function SearchPageContent() {
             ))}
           </div>
         )}
-
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => setFiltersOpen((o) => !o)}
-          aria-expanded={filtersOpen}
-          aria-controls="search-filters-panel"
-          className="w-full justify-between sm:hidden"
-        >
-          <span className="flex items-center gap-1.5">
-            <Icon icon={SlidersHorizontal} size="sm" />
-            Filtri
-            {activeFilterCount > 0 && (
-              <Badge variant="accent" size="sm">
-                {activeFilterCount}
-              </Badge>
-            )}
-            {filtersOpen && status === "done" && (
-              <span className="whitespace-nowrap font-normal text-muted-foreground">
-                · {results.length} {results.length === 1 ? "ricetta" : "ricette"}
-              </span>
-            )}
-          </span>
-          {filtersOpen ? <Icon icon={ChevronUp} size="sm" /> : <Icon icon={ChevronDown} size="sm" />}
-        </Button>
       </div>
 
-      <div id="search-filters-panel" className={`space-y-6 border-t border-border pt-5 ${filtersOpen ? "" : "hidden sm:block"}`}>
-      <SearchFilters
-        tags={tags}
-        selectedTagIds={selectedTagIds}
-        tagMode={tagMode}
-        onToggleTag={toggleTag}
-        onTagModeChange={setTagMode}
-        ingredients={ingredients}
-        onIngredientsChange={setIngredients}
-        ingredientSuggestions={ingredientSuggestions}
-        prepMax={prepMax}
-        onPrepMaxChange={setPrepMax}
-        cookMax={cookMax}
-        onCookMaxChange={setCookMax}
-        servingsMin={servingsMin}
-        onServingsMinChange={setServingsMin}
-        ratingMin={ratingMin}
-        onRatingMinChange={setRatingMin}
-        favoritesOnly={favoritesOnly}
-        onFavoritesOnlyChange={setFavoritesOnly}
-      />
-
-      <Button type="button" onClick={() => setFiltersOpen(false)} className="w-full sm:hidden">
-        {status === "done" ? `Mostra ${results.length} ${results.length === 1 ? "ricetta" : "ricette"}` : "Mostra risultati"}
-      </Button>
-      </div>
-
-      <section>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="section-title">Risultati</h2>
-          <div className="flex items-center gap-3">
-            {status === "loading" && loadedOnce && <Spinner className="h-4 w-4" />}
-            {loadedOnce && <span aria-live="polite" className="data whitespace-nowrap text-muted-foreground">{results.length} {results.length === 1 ? "ricetta" : "ricette"}</span>}
-            <SortSelect value={sort} onChange={setExplicitSort} />
-          </div>
+      {filtersOpen && (
+        <div id="search-filters-panel" className="space-y-5 border-y border-border py-5">
+          <SearchFilters
+            tags={tags}
+            selectedTagIds={selectedTagIds}
+            tagMode={tagMode}
+            onToggleTag={toggleTag}
+            onTagModeChange={setTagMode}
+            ingredients={ingredients}
+            onIngredientsChange={setIngredients}
+            ingredientSuggestions={ingredientSuggestions}
+            prepMax={prepMax}
+            onPrepMaxChange={setPrepMax}
+            cookMax={cookMax}
+            onCookMaxChange={setCookMax}
+            servingsMin={servingsMin}
+            onServingsMinChange={setServingsMin}
+            ratingMin={ratingMin}
+            onRatingMinChange={setRatingMin}
+            favoritesOnly={favoritesOnly}
+            onFavoritesOnlyChange={setFavoritesOnly}
+          />
+          <Button type="button" onClick={() => setFiltersOpen(false)} className="w-full sm:hidden">
+            {status === "done" ? `Mostra ${results.length} ${results.length === 1 ? "ricetta" : "ricette"}` : "Mostra risultati"}
+          </Button>
         </div>
+      )}
+
+      <section aria-label="Risultati">
       <div>
         {!loadedOnce && view === "grid" && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

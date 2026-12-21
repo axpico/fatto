@@ -1,10 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ShoppingBasket, Star, Timer } from "lucide-react";
 import { Mestolo } from "@/components/icons";
 import { Icon } from "@/components/ui/Icon";
 import { TagFilterPanel } from "@/components/TagFilterPanel";
-import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { pillButtonClasses } from "@/components/ui/Badge";
 import { ChipInput } from "@/components/ui/ChipInput";
@@ -16,6 +16,7 @@ export type TagMode = "all" | "any";
 export type Sort = "relevance" | "best-match" | RecipeSort;
 
 const RATING_OPTIONS = [3, 4, 5];
+const SERVINGS_OPTIONS = [2, 4, 6];
 
 const sortOptions: { value: Sort; label: string }[] = [
   { value: "relevance", label: "Rilevanza" },
@@ -40,37 +41,29 @@ export function SortSelect({ value, onChange }: { value: Sort; onChange: (sort: 
   );
 }
 
-// tempo massimo: toggle piatti + campo per minuti esatti
-function TimeFilter({ label, exactLabel, value, onChange }: { label: string; exactLabel: string; value: string; onChange: (v: string) => void }) {
+// one compact line per filter: label on the left, pills on the right
+function FilterRow({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-        <Icon icon={Timer} size="sm" /> {label}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {TIME_OPTIONS.map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={value === String(v)}
-            onClick={() => onChange(value === String(v) ? "" : String(v))}
-            className={pillButtonClasses(value === String(v))}
-          >
-            <span className="data">{v}</span>
-          </button>
-        ))}
-      </div>
-      <Input
-        type="number"
-        inputMode="numeric"
-        min={0}
-        placeholder="o minuti esatti"
-        aria-label={exactLabel}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
+    <div className="grid gap-2 sm:grid-cols-[11rem_1fr] sm:items-center">
+      <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">{label}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
+}
+
+// toggle pills for one value; a value from the URL that matches no pill still shows in the active-filter chips
+function Pills({ options, value, onChange, format = String }: { options: number[]; value: string; onChange: (v: string) => void; format?: (v: number) => string }) {
+  return options.map((v) => (
+    <button
+      key={v}
+      type="button"
+      aria-pressed={value === String(v)}
+      onClick={() => onChange(value === String(v) ? "" : String(v))}
+      className={pillButtonClasses(value === String(v))}
+    >
+      <span className="data">{format(v)}</span>
+    </button>
+  ));
 }
 
 export type SearchFiltersProps = {
@@ -96,7 +89,7 @@ export type SearchFiltersProps = {
 
 export function SearchFilters(p: SearchFiltersProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <TagFilterPanel
         tags={p.tags}
         selectedTagIds={p.selectedTagIds}
@@ -105,63 +98,41 @@ export function SearchFilters(p: SearchFiltersProps) {
         onModeChange={p.onTagModeChange}
       />
 
-      <div>
-        <p className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-          <Icon icon={ShoppingBasket} size="sm" /> Cosa posso cucinare?
-        </p>
-        <p className="mb-3 text-sm text-muted-foreground">Aggiungi gli ingredienti che hai già a disposizione.</p>
-        <ChipInput
-          value={p.ingredients}
-          onChange={p.onIngredientsChange}
-          placeholder="Es. pomodoro, poi invio"
-          normalize={(raw) => raw.trim().toLowerCase()}
-          suggestions={p.ingredientSuggestions}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <TimeFilter label="Prep. entro (min)" exactLabel="Prep. entro, minuti esatti" value={p.prepMax} onChange={p.onPrepMaxChange} />
-        <TimeFilter label="Cottura entro (min)" exactLabel="Cottura entro, minuti esatti" value={p.cookMax} onChange={p.onCookMaxChange} />
-        <Input
-          label={
-            <span className="flex items-center gap-1.5">
-              <Icon icon={Mestolo} size="sm" /> Porzioni almeno
-            </span>
-          }
-          type="number"
-          min={1}
-          placeholder="es. 4"
-          value={p.servingsMin}
-          onChange={(e) => p.onServingsMinChange(e.target.value)}
-        />
-      </div>
-
-      <div>
-        <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-foreground">
-          <Icon icon={Star} size="sm" /> Valutazione minima
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {RATING_OPTIONS.map((r) => (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={p.ratingMin === String(r)}
-              onClick={() => p.onRatingMinChange(p.ratingMin === String(r) ? "" : String(r))}
-              className={pillButtonClasses(p.ratingMin === String(r))}
-            >
-              {r}+
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-pressed={p.favoritesOnly}
-            onClick={() => p.onFavoritesOnlyChange(!p.favoritesOnly)}
-            className={pillButtonClasses(p.favoritesOnly)}
-          >
-            <Icon icon={Star} size="sm" /> Solo preferiti
-          </button>
+      <FilterRow label={<><Icon icon={ShoppingBasket} size="sm" /> Ingredienti in casa</>}>
+        <div className="w-full">
+          <ChipInput
+            value={p.ingredients}
+            onChange={p.onIngredientsChange}
+            placeholder="Es. pomodoro, poi invio"
+            normalize={(raw) => raw.trim().toLowerCase()}
+            suggestions={p.ingredientSuggestions}
+          />
         </div>
-      </div>
+      </FilterRow>
+
+      <FilterRow label={<><Icon icon={Timer} size="sm" /> Prep. entro</>}>
+        <Pills options={TIME_OPTIONS} value={p.prepMax} onChange={p.onPrepMaxChange} format={(v) => `${v} min`} />
+      </FilterRow>
+
+      <FilterRow label={<><Icon icon={Timer} size="sm" /> Cottura entro</>}>
+        <Pills options={TIME_OPTIONS} value={p.cookMax} onChange={p.onCookMaxChange} format={(v) => `${v} min`} />
+      </FilterRow>
+
+      <FilterRow label={<><Icon icon={Mestolo} size="sm" /> Porzioni almeno</>}>
+        <Pills options={SERVINGS_OPTIONS} value={p.servingsMin} onChange={p.onServingsMinChange} />
+      </FilterRow>
+
+      <FilterRow label={<><Icon icon={Star} size="sm" /> Valutazione</>}>
+        <Pills options={RATING_OPTIONS} value={p.ratingMin} onChange={p.onRatingMinChange} format={(v) => `${v}+`} />
+        <button
+          type="button"
+          aria-pressed={p.favoritesOnly}
+          onClick={() => p.onFavoritesOnlyChange(!p.favoritesOnly)}
+          className={pillButtonClasses(p.favoritesOnly)}
+        >
+          Solo preferiti
+        </button>
+      </FilterRow>
     </div>
   );
 }
